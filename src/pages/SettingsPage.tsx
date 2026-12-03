@@ -7,6 +7,7 @@ import {
   updateDisplayName,
 } from '../services/authService'
 import { collectUserData } from '../services/exportService'
+import GradingScaleSettings from '../components/GradingScaleSettings'
 import { getErrorMessage } from '../lib/errors'
 import { dateKeyFromToday } from '../lib/dates'
 import {
@@ -446,6 +447,17 @@ export default function SettingsPage() {
 
           <NoticeLine notice={prefsNotice} />
         </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Grading scale</h2>
+            <p>How your marks become grades and a GPA.</p>
+          </div>
+        </div>
+
+        <GradingScaleSettings />
       </section>
 
       <section className="settings-section">

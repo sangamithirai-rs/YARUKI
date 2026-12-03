@@ -11,6 +11,8 @@ import type { Assignment } from '../services/assignmentService'
 import type { Exam } from '../services/examService'
 import { getErrorMessage } from '../lib/errors'
 import { usePreferences } from '../lib/preferences'
+import { computeGpa, formatGpa, gradeFor, resolveScale, scaleMaxPoints } from '../lib/grading'
+import '../grading.css'
 import { formatDuration, formatShortDate } from '../lib/dates'
 import {
   buildMarkTrend,
@@ -54,6 +56,25 @@ function getPercentClass(percent: number): string {
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+function GradeChip({
+  percent,
+  bands,
+}: {
+  percent: number
+  bands: ReturnType<typeof resolveScale>['bands']
+}) {
+  const band = gradeFor(percent, bands)
+
+  return (
+    <span
+      className={`grade-chip ${band.points === 0 ? 'grade-fail' : ''}`}
+      title={`${band.points} grade points`}
+    >
+      {band.grade}
+    </span>
+  )
 }
 
 export default function AnalyticsPage() {
@@ -148,6 +169,13 @@ export default function AnalyticsPage() {
   const trend = useMemo(
     () => buildMarkTrend(marks, trendSubject),
     [marks, trendSubject]
+  )
+
+  const scale = resolveScale(preferences.gradingScaleId, preferences.customBands)
+
+  const gpa = useMemo(
+    () => computeGpa(subjects, marks, scale.bands),
+    [subjects, marks, scale.bands]
   )
 
   const work = useMemo(
@@ -281,6 +309,25 @@ export default function AnalyticsPage() {
                   scored.length,
                   'subject'
                 )}`}
+          </span>
+        </article>
+
+        <article className="analytics-summary-card">
+          <span className="analytics-summary-label">GPA (estimate)</span>
+          <strong>{gpa.gpa === null ? '—' : formatGpa(gpa.gpa)}</strong>
+          <span className="analytics-summary-note">
+            {gpa.gpa === null
+              ? gpa.graded.length === 0
+                ? 'Record marks to see your GPA'
+                : 'Add credits to your subjects to include them'
+              : `Out of ${scaleMaxPoints(scale)} · ${plural(
+                  gpa.counted.length,
+                  'subject'
+                )} counted${
+                  gpa.missingCredits.length > 0
+                    ? ` · ${gpa.missingCredits.length} without credits`
+                    : ''
+                }`}
           </span>
         </article>
 
@@ -462,7 +509,15 @@ export default function AnalyticsPage() {
                           <strong>{item.subject.name}</strong>
                           <span>{plural(item.markCount, 'assessment')}</span>
                         </div>
-                        <strong>{formatPercentage(item.percentage)}</strong>
+                        <strong>
+                          {formatPercentage(item.percentage)}
+                          {item.percentage !== null && (
+                            <GradeChip
+                              percent={item.percentage}
+                              bands={scale.bands}
+                            />
+                          )}
+                        </strong>
                       </div>
 
                       <div

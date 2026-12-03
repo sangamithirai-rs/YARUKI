@@ -24,6 +24,9 @@ import type { Mark } from '../services/markService'
 import type { StudyPlan } from '../services/studyPlanService'
 import DashboardLayout from '../layouts/DashboardLayout'
 import Header from '../components/Header'
+import { usePreferences } from '../lib/preferences'
+import { computeGpa, formatGpa, resolveScale, scaleMaxPoints } from '../lib/grading'
+import '../grading.css'
 
 type DashboardData = {
   subjects: Subject[]
@@ -207,6 +210,7 @@ function summarize(data: DashboardData) {
 }
 
 function DashboardPage() {
+  const preferences = usePreferences()
   const [activeItem, setActiveItem] = useHashNavigation()
   const [email, setEmail] = useState<string>()
   const [name, setName] = useState<string>()
@@ -308,6 +312,8 @@ function DashboardPage() {
   }
 
   const summary = summarize(data)
+  const scale = resolveScale(preferences.gradingScaleId, preferences.customBands)
+  const gpa = computeGpa(data.subjects, data.marks, scale.bands)
   const nextExam = summary.upcomingExams[0]
   const setupComplete = summary.checklist.every((step) => step.done)
   const dash = '—'
@@ -502,6 +508,15 @@ function DashboardPage() {
                   {Math.round(summary.overallPercentage)}%
                   <small>overall average</small>
                 </p>
+
+                {gpa.gpa !== null && (
+                  <p className="performance-gpa">
+                    GPA <strong>{formatGpa(gpa.gpa)}</strong>
+                    <small>
+                      out of {scaleMaxPoints(scale)} · estimate
+                    </small>
+                  </p>
+                )}
 
                 {summary.subjectScores.slice(0, 4).map((item) => (
                   <div className="snapshot-row" key={item.id}>

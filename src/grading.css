@@ -1,0 +1,150 @@
+/* Grades and GPA: chips, extra cards, and the grading-scale editor */
+
+.grade-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.grade-chip.grade-fail {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* One more card fits without squeezing the others */
+.analytics-summary-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.marks-summary {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.marks-summary-card small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.performance-gpa {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.performance-gpa strong {
+  color: var(--color-text);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.performance-gpa small {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Settings: grading scale editor */
+
+.grading-settings .form-field {
+  max-width: 460px;
+}
+
+.grading-settings select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.grading-note {
+  margin: 14px 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.grading-note strong {
+  color: var(--color-text);
+}
+
+.grading-table {
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.grading-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.grading-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.grading-table input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.grading-remove {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.grading-remove:hover:not(:disabled) {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.grading-remove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.grading-add {
+  margin: 12px 0;
+}
+
+.grading-settings > .page-primary-button {
+  margin-top: 14px;
+}

@@ -11,6 +11,9 @@ import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import { parseDay, toDateKey } from '../lib/dates'
 import { confirmDialog } from '../lib/confirm'
+import { usePreferences } from '../lib/preferences'
+import { gradeFor, resolveScale } from '../lib/grading'
+import '../grading.css'
 
 const MAX_NAME_LENGTH = 100
 
@@ -70,6 +73,7 @@ function MarksPage() {
   const [maxMarks, setMaxMarks] = useState('')
   const [assessmentDate, setAssessmentDate] = useState('')
 
+  const preferences = usePreferences()
   const [sortMode, setSortMode] = useState<SortMode>('oldest')
   const [targetPercent, setTargetPercent] = useState('75')
   const [nextMax, setNextMax] = useState('50')
@@ -298,6 +302,9 @@ function MarksPage() {
       ? (totalObtained / totalMaximum) * 100
       : 0
 
+  const scale = resolveScale(preferences.gradingScaleId, preferences.customBands)
+  const gradeBand = totalMaximum > 0 ? gradeFor(percentage, scale.bands) : null
+
   const selectedSubject = subjects.find(
     (subject) => subject.id === selectedSubjectId
   )
@@ -457,6 +464,19 @@ function MarksPage() {
                 <strong>
                   {totalMaximum > 0 ? `${percentage.toFixed(1)}%` : '—'}
                 </strong>
+              </div>
+
+              <div className="marks-summary-card">
+                <span>Grade</span>
+                <strong>{gradeBand ? gradeBand.grade : '—'}</strong>
+                {gradeBand && (
+                  <small>
+                    {gradeBand.points} grade points
+                    {selectedSubject?.credits
+                      ? ` · ${selectedSubject.credits} credits`
+                      : ''}
+                  </small>
+                )}
               </div>
             </div>
           </section>
