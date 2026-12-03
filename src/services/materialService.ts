@@ -4,13 +4,19 @@ const BUCKET_NAME = 'study-materials'
 
 export const MAX_MATERIAL_SIZE_MB = 10
 
+// A merged PDF is allowed to be larger than a single upload
+export const MAX_MERGED_SIZE_MB = 50
+
 export const ALLOWED_MATERIAL_EXTENSIONS = [
   'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
   'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'gif', 'webp',
 ]
 
 // Returns an error message, or null if the file is acceptable.
-export function validateMaterialFile(file: File): string | null {
+export function validateMaterialFile(
+  file: File,
+  maxSizeMb: number = MAX_MATERIAL_SIZE_MB
+): string | null {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (!ALLOWED_MATERIAL_EXTENSIONS.includes(extension)) {
@@ -21,8 +27,8 @@ export function validateMaterialFile(file: File): string | null {
     return 'This file is empty.'
   }
 
-  if (file.size > MAX_MATERIAL_SIZE_MB * 1024 * 1024) {
-    return `This file is too large. The maximum size is ${MAX_MATERIAL_SIZE_MB} MB.`
+  if (file.size > maxSizeMb * 1024 * 1024) {
+    return `This file is too large. The maximum size is ${maxSizeMb} MB.`
   }
 
   return null
@@ -66,7 +72,8 @@ export async function uploadMaterial(
   file: File,
   title: string,
   subjectId?: string,
-  folderId?: string
+  folderId?: string,
+  options?: { maxSizeMb?: number }
 ): Promise<StudyMaterial> {
   const {
     data: { user },
@@ -76,7 +83,7 @@ export async function uploadMaterial(
     throw new Error('User is not logged in')
   }
 
-  const validationError = validateMaterialFile(file)
+  const validationError = validateMaterialFile(file, options?.maxSizeMb)
 
   if (validationError) {
     throw new Error(validationError)
@@ -287,4 +294,18 @@ export async function deleteFolder(id: string): Promise<void> {
   if (error) {
     throw error
   }
+}
+
+// Reads a stored file back (used when merging PDFs). It goes through your
+// signed-in session, so the same privacy rules as everything else apply.
+export async function downloadMaterialFile(filePath: string): Promise<Blob> {
+  const { data, error } = await supabase.storage
+    .from(BUCKET_NAME)
+    .download(filePath)
+
+  if (error) {
+    throw error
+  }
+
+  return data
 }

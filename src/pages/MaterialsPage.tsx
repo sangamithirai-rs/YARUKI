@@ -21,8 +21,11 @@ import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import { dateKeyFromToday } from '../lib/dates'
 import { confirmDialog } from '../lib/confirm'
+import MergePdfDialog from '../components/MergePdfDialog'
+import '../mergePdf.css'
 
 const MAX_TITLE_LENGTH = 120
+const MAX_MERGE_FILES = 30
 const MAX_FOLDER_NAME_LENGTH = 60
 const NEW_FOLDER = '__new__'
 
@@ -34,6 +37,11 @@ type FolderEditor = { mode: 'create' | 'rename'; value: string }
 
 // React's types don't include the folder-picking attribute
 const directoryInputProps = { webkitdirectory: '' } as Record<string, string>
+
+// Only stored PDFs can be merged
+function isMergeablePdf(material: StudyMaterial): boolean {
+  return Boolean(material.file_path) && getExtension(material.file_name) === 'pdf'
+}
 
 function getExtension(name: string | null): string {
   if (!name || !name.includes('.')) return ''
@@ -92,6 +100,10 @@ export default function MaterialsPage() {
     total: number
   } | null>(null)
   const [uploadNotice, setUploadNotice] = useState('')
+  const [libraryNotice, setLibraryNotice] = useState('')
+  // ids of the PDFs ticked for merging, in the order they were ticked
+  const [mergeSelection, setMergeSelection] = useState<string[]>([])
+  const [mergeOpen, setMergeOpen] = useState(false)
 
   const [search, setSearch] = useState('')
   const [filterSubject, setFilterSubject] = useState('all')
@@ -227,6 +239,12 @@ export default function MaterialsPage() {
         return b.created_at.localeCompare(a.created_at)
       })
   }, [materials, search, filterSubject, activeFolder, sortMode])
+
+  const pdfsInView = visibleMaterials.filter(isMergeablePdf)
+
+  const selectedMaterials = mergeSelection
+    .map((id) => materials.find((material) => material.id === id))
+    .filter((material): material is StudyMaterial => Boolean(material))
 
   const weekStart = dateKeyFromToday(-6)
   const addedThisWeek = materials.filter(
@@ -693,6 +711,24 @@ export default function MaterialsPage() {
     }
   }
 
+  function toggleMergeSelection(id: string) {
+    setLibraryNotice('')
+    setMergeSelection((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : current.length >= MAX_MERGE_FILES
+          ? current
+          : [...current, id]
+    )
+  }
+
+  function selectAllPdfsInView() {
+    setLibraryNotice('')
+    setMergeSelection(
+      pdfsInView.slice(0, MAX_MERGE_FILES).map((material) => material.id)
+    )
+  }
+
   async function handleDelete(material: StudyMaterial) {
     const confirmed = await confirmDialog(
       material.file_path
@@ -712,6 +748,9 @@ export default function MaterialsPage() {
 
       setMaterials((current) =>
         current.filter((item) => item.id !== material.id)
+      )
+      setMergeSelection((current) =>
+        current.filter((id) => id !== material.id)
       )
 
       if (editingId === material.id) {
@@ -1021,6 +1060,70 @@ export default function MaterialsPage() {
 
         {libraryError && <p className="page-error">{libraryError}</p>}
 
+        {libraryNotice && (
+          <p className="materials-notice materials-notice-success" role="status">
+            {libraryNotice}
+          </p>
+        )}
+
+        {mergeSelection.length === 0 && pdfsInView.length >= 2 && (
+          <div className="merge-hint">
+            <span>
+              Tip: tick the box on two or more PDFs to merge them into one
+              file.
+            </span>
+
+            <button
+              type="button"
+              className="merge-link"
+              onClick={selectAllPdfsInView}
+            >
+              {activeFolderRecord
+                ? `Select all ${pdfsInView.length} PDFs in this folder`
+                : `Select all ${pdfsInView.length} PDFs shown`}
+            </button>
+          </div>
+        )}
+
+        {mergeSelection.length > 0 && (
+          <div className="merge-bar" role="region" aria-label="Merge PDFs">
+            <span>
+              <strong>{mergeSelection.length}</strong>{' '}
+              {mergeSelection.length === 1 ? 'PDF' : 'PDFs'} selected
+              {mergeSelection.length < 2 ? ' · choose at least one more' : ''}
+            </span>
+
+            <span className="merge-bar-actions">
+              {pdfsInView.length > mergeSelection.length && (
+                <button
+                  type="button"
+                  className="merge-link"
+                  onClick={selectAllPdfsInView}
+                >
+                  Select all {pdfsInView.length} shown
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="merge-link"
+                onClick={() => setMergeSelection([])}
+              >
+                Clear
+              </button>
+
+              <button
+                type="button"
+                className="page-primary-button"
+                onClick={() => setMergeOpen(true)}
+                disabled={mergeSelection.length < 2}
+              >
+                Merge into one PDF
+              </button>
+            </span>
+          </div>
+        )}
+
         {foldersReady && (
           <div className="materials-folders">
             <div className="materials-folder-chips" role="group" aria-label="Folders">
@@ -1214,6 +1317,23 @@ export default function MaterialsPage() {
               return (
                 <article className="material-card" key={material.id}>
                   <div className="material-card-top">
+                    {isMergeablePdf(material) && (
+                      <label className="merge-check">
+                        <input
+                          type="checkbox"
+                          checked={mergeSelection.includes(material.id)}
+                          onChange={() => toggleMergeSelection(material.id)}
+                          aria-label={`Select ${material.title} for merging`}
+                        />
+
+                        {mergeSelection.includes(material.id) && (
+                          <span className="merge-order">
+                            {mergeSelection.indexOf(material.id) + 1}
+                          </span>
+                        )}
+                      </label>
+                    )}
+
                     <span
                       className={`material-file-type ${getTypeClass(
                         getExtension(material.file_name)
@@ -1382,6 +1502,23 @@ export default function MaterialsPage() {
           </div>
         )}
       </section>
+      {mergeOpen && (
+        <MergePdfDialog
+          materials={selectedMaterials}
+          subjects={subjects}
+          folders={foldersReady ? folders : []}
+          defaultFolderId={activeFolderRecord?.id ?? ''}
+          onClose={() => setMergeOpen(false)}
+          onSaved={(created) => {
+            setMaterials((current) => [created, ...current])
+            setMergeSelection([])
+            setMergeOpen(false)
+            setLibraryNotice(
+              `Merged PDF saved as “${created.title}”.`
+            )
+          }}
+        />
+      )}
     </main>
   )
 }
