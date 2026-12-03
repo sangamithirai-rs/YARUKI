@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   MAX_MERGED_SIZE_MB,
+  deleteMaterial,
   downloadMaterialFile,
   uploadMaterial,
   type MaterialFolder,
@@ -20,7 +21,12 @@ interface MergePdfDialogProps {
   folders: MaterialFolder[]
   defaultFolderId: string
   onClose: () => void
-  onSaved: (material: StudyMaterial) => void
+  // `removed` are the ids of originals that were deleted after saving, and
+  // `failed` the titles of any that could not be
+  onSaved: (
+    material: StudyMaterial,
+    outcome: { removed: string[]; failed: string[] }
+  ) => void
 }
 
 type Phase = 'ready' | 'merging' | 'done'
@@ -75,6 +81,10 @@ export default function MergePdfDialog({
   const [progress, setProgress] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  // The PDFs that actually went into the merged file (not any left out)
+  const [mergedItems, setMergedItems] = useState<StudyMaterial[]>([])
+  // After merging you rarely want the separate pieces as well
+  const [removeOriginals, setRemoveOriginals] = useState(true)
   const [result, setResult] = useState<{ blob: Blob; pages: number } | null>(
     null
   )
@@ -155,6 +165,7 @@ export default function MergePdfDialog({
 
       const merged = await mergePdfs(inputs, cleanTitle)
 
+      setMergedItems(items)
       setResult({
         blob: new Blob([new Uint8Array(merged.bytes)], {
           type: 'application/pdf',
@@ -204,7 +215,23 @@ export default function MergePdfDialog({
         { maxSizeMb: MAX_MERGED_SIZE_MB }
       )
 
-      onSaved(created)
+      // Originals are only touched once the merged file is safely saved
+      const removed: string[] = []
+      const failed: string[] = []
+
+      if (removeOriginals) {
+        for (const original of mergedItems) {
+          try {
+            await deleteMaterial(original.id, original.file_path)
+            removed.push(original.id)
+          } catch (err) {
+            console.error('Unable to remove an original PDF:', err)
+            failed.push(original.title)
+          }
+        }
+      }
+
+      onSaved(created, { removed, failed })
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to save the merged PDF.'))
     } finally {
@@ -245,6 +272,23 @@ export default function MergePdfDialog({
               </p>
             )}
 
+            <label className="merge-remove">
+              <input
+                type="checkbox"
+                checked={removeOriginals}
+                onChange={(event) => setRemoveOriginals(event.target.checked)}
+                disabled={saving || tooLarge}
+              />
+
+              <span>
+                Remove the {mergedItems.length} original PDFs after saving
+                <small>
+                  Their pages are inside the merged file. Downloading never
+                  removes anything.
+                </small>
+              </span>
+            </label>
+
             {error && <p className="page-error">{error}</p>}
 
             <div className="merge-actions">
@@ -272,7 +316,11 @@ export default function MergePdfDialog({
                 onClick={handleSave}
                 disabled={saving || tooLarge}
               >
-                {saving ? 'Saving…' : 'Save to library'}
+                {saving
+                  ? 'Saving…'
+                  : removeOriginals
+                    ? 'Save and remove originals'
+                    : 'Save to library'}
               </button>
             </div>
           </>

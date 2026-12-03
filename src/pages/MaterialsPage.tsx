@@ -1509,13 +1509,36 @@ export default function MaterialsPage() {
           folders={foldersReady ? folders : []}
           defaultFolderId={activeFolderRecord?.id ?? ''}
           onClose={() => setMergeOpen(false)}
-          onSaved={(created) => {
-            setMaterials((current) => [created, ...current])
+          onSaved={(created, outcome) => {
+            setMaterials((current) => [
+              created,
+              ...current.filter((item) => !outcome.removed.includes(item.id)),
+            ])
             setMergeSelection([])
             setMergeOpen(false)
+
+            if (editingId && outcome.removed.includes(editingId)) {
+              handleCancelEdit()
+            }
+
             setLibraryNotice(
-              `Merged PDF saved as “${created.title}”.`
+              `Merged PDF saved as “${created.title}”.${
+                outcome.removed.length > 0
+                  ? ` ${plural(outcome.removed.length, 'original PDF')} removed.`
+                  : ''
+              }`
             )
+
+            if (outcome.failed.length > 0) {
+              setLibraryError(
+                `The merged PDF was saved, but ${plural(
+                  outcome.failed.length,
+                  'original'
+                )} could not be removed: ${outcome.failed.join(', ')}. You can delete ${
+                  outcome.failed.length === 1 ? 'it' : 'them'
+                } yourself.`
+              )
+            }
           }}
         />
       )}
