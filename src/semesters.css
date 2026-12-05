@@ -1,0 +1,125 @@
+/* Semesters: chip bar on the Subjects page and results table in Analytics */
+
+.semester-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.semester-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.semester-chips button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.semester-chips button:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
+
+.semester-chips button.active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
+
+.semester-chips button.semester-add {
+  border-style: dashed;
+}
+
+.semester-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.semester-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(150px, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.semester-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.subject-semester {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
+
+.semester-results {
+  margin-bottom: 24px;
+}
+
+.semester-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.semester-table th,
+.semester-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.semester-table thead th {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.semester-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.semester-table tfoot th,
+.semester-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.semester-note {
+  margin: 12px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .semester-editor {
+    grid-template-columns: 1fr;
+  }
+}

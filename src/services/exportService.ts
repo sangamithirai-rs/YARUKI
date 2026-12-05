@@ -5,6 +5,7 @@ import { getAssignments } from './assignmentService'
 import { getStudySessions } from './SessionService'
 import { getStudyPlans } from './studyPlanService'
 import { getMaterials, getFolders } from './materialService'
+import { getSemesters } from './semesterService'
 
 // Everything stored for the signed-in user, ready to save as a JSON file.
 // Uploaded files themselves are not included, only their details.
@@ -18,6 +19,7 @@ export async function collectUserData() {
     getStudyPlans(),
     getMaterials(),
     getFolders(),
+    getSemesters(),
   ])
 
   const names = [
@@ -29,6 +31,7 @@ export async function collectUserData() {
     'studyPlans',
     'materials',
     'materialFolders',
+    'semesters',
   ] as const
 
   const data: Record<string, unknown[]> = {}
@@ -42,9 +45,11 @@ export async function collectUserData() {
     }
   })
 
-  // The folders table only exists once the optional folders update has been
-  // run, so a missing one is normal and not worth mentioning.
-  const missing = unavailable.filter((name) => name !== 'materialFolders')
+  // The folders and semesters tables only exist once their optional updates
+  // have been run, so a missing one is normal and not worth mentioning.
+  const missing = unavailable.filter(
+    (name) => name !== 'materialFolders' && name !== 'semesters'
+  )
 
   if (missing.length > 0) {
     throw new Error(`Could not read your ${missing.join(', ')}. Nothing was exported.`)

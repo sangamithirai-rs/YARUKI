@@ -14,6 +14,8 @@ export interface Subject {
   name: string
   code: string | null
   credits: number | null
+  // only present once the semesters update has been run in Supabase
+  semester_id?: string | null
   created_at: string
 }
 

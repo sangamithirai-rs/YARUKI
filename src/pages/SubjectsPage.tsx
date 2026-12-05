@@ -14,6 +14,13 @@ import { getAssignments } from '../services/assignmentService'
 import { getMaterials } from '../services/materialService'
 import { getStudySessions } from '../services/SessionService'
 import { confirmDialog } from '../lib/confirm'
+import SemesterBar from '../components/SemesterBar'
+import {
+  getSemesters,
+  sortSemesters,
+  type Semester,
+} from '../services/semesterService'
+import '../semesters.css'
 
 const MAX_NAME_LENGTH = 100
 const MAX_CODE_LENGTH = 20
@@ -88,6 +95,11 @@ function SubjectsPage() {
   const [sortMode, setSortMode] = useState<SortMode>('added')
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  const [semesters, setSemesters] = useState<Semester[]>([])
+  const [semestersReady, setSemestersReady] = useState(false)
+  const [activeSemester, setActiveSemester] = useState('all')
+  const [semesterId, setSemesterId] = useState('')
+
   useEffect(() => {
     let isMounted = true
 
@@ -98,6 +110,19 @@ function SubjectsPage() {
         if (isMounted) {
           setSubjects(data)
           setLoading(false)
+        }
+
+        // Semesters are optional: until the semesters table exists in
+        // Supabase they are simply hidden.
+        try {
+          const semesterList = await getSemesters()
+
+          if (isMounted) {
+            setSemesters(semesterList)
+            setSemestersReady(true)
+          }
+        } catch {
+          // not set up yet
         }
 
         // Related data only feeds the little stats on each card, so a
@@ -208,6 +233,7 @@ function SubjectsPage() {
     setName('')
     setCode('')
     setCredits('')
+    setSemesterId('')
     setEditingSubject(null)
     setShowForm(false)
   }
@@ -216,6 +242,12 @@ function SubjectsPage() {
     setName('')
     setCode('')
     setCredits('')
+    // New subjects go to the semester you are looking at, or else the latest
+    setSemesterId(
+      activeSemester !== 'all' && activeSemester !== 'none'
+        ? activeSemester
+        : (sortSemesters(semesters).at(-1)?.id ?? '')
+    )
     setEditingSubject(null)
     setShowForm(true)
     setError('')
@@ -225,6 +257,7 @@ function SubjectsPage() {
     setEditingSubject(subject)
     setName(subject.name)
     setCode(subject.code ?? '')
+    setSemesterId(subject.semester_id ?? '')
     setCredits(
       subject.credits !== null
         ? String(subject.credits)
@@ -308,6 +341,9 @@ function SubjectsPage() {
             // null clears the field; undefined would silently keep the old value
             code: trimmedCode || null,
             credits: parsedCredits ?? null,
+            ...(semestersReady
+              ? { semester_id: semesterId || null }
+              : {}),
           }
         )
 
@@ -322,7 +358,8 @@ function SubjectsPage() {
         const created = await addSubject(
           trimmedName,
           trimmedCode || undefined,
-          parsedCredits
+          parsedCredits,
+          semestersReady && semesterId ? semesterId : undefined
         )
 
         setSubjects((current) => [
@@ -402,10 +439,14 @@ function SubjectsPage() {
   const visibleSubjects = subjects
     .filter(
       (subject) =>
-        !query ||
-        `${subject.name} ${subject.code ?? ''}`
-          .toLowerCase()
-          .includes(query)
+        (activeSemester === 'all' ||
+          (activeSemester === 'none'
+            ? !subject.semester_id
+            : subject.semester_id === activeSemester)) &&
+        (!query ||
+          `${subject.name} ${subject.code ?? ''}`
+            .toLowerCase()
+            .includes(query))
     )
     .sort((a, b) => {
       if (sortMode === 'name') {
@@ -551,6 +592,26 @@ function SubjectsPage() {
                   disabled={saving}
                 />
               </div>
+
+              {semestersReady && (
+                <div className="form-field">
+                  <label htmlFor="subject-semester">Semester</label>
+
+                  <select
+                    id="subject-semester"
+                    value={semesterId}
+                    onChange={(e) => setSemesterId(e.target.value)}
+                    disabled={saving}
+                  >
+                    <option value="">No semester</option>
+                    {semesters.map((semester) => (
+                      <option key={semester.id} value={semester.id}>
+                        {semester.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="subject-form-actions">
@@ -597,6 +658,30 @@ function SubjectsPage() {
             )}
           </div>
         </div>
+
+        {semestersReady && (
+          <SemesterBar
+            semesters={semesters}
+            subjectSemesterIds={subjects.map((subject) =>
+              subject.semester_id &&
+              semesters.some((item) => item.id === subject.semester_id)
+                ? subject.semester_id
+                : ''
+            )}
+            active={activeSemester}
+            onActiveChange={setActiveSemester}
+            onSemestersChange={setSemesters}
+            onSemesterDeleted={(id) =>
+              setSubjects((current) =>
+                current.map((subject) =>
+                  subject.semester_id === id
+                    ? { ...subject, semester_id: null }
+                    : subject
+                )
+              )
+            }
+          />
+        )}
 
         {loading ? (
           <div className="subjects-state-card">
@@ -660,13 +745,20 @@ function SubjectsPage() {
 
           {visibleSubjects.length === 0 && (
             <div className="subjects-state-card empty-state">
-              <h3>No subjects match “{search.trim()}”</h3>
+              <h3>
+                {search.trim()
+                  ? `No subjects match “${search.trim()}”`
+                  : 'No subjects here yet'}
+              </h3>
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => setSearch('')}
+                onClick={() => {
+                  setSearch('')
+                  setActiveSemester('all')
+                }}
               >
-                Clear search
+                Show all subjects
               </button>
             </div>
           )}
@@ -737,6 +829,21 @@ function SubjectsPage() {
                           : 'credits'}
                       </span>
                     )}
+
+                    {semestersReady &&
+                      activeSemester === 'all' &&
+                      subject.semester_id &&
+                      semesters.find(
+                        (item) => item.id === subject.semester_id
+                      ) && (
+                        <span className="subject-semester">
+                          {
+                            semesters.find(
+                              (item) => item.id === subject.semester_id
+                            )?.name
+                          }
+                        </span>
+                      )}
                   </div>
 
                   <div className="subject-stats">

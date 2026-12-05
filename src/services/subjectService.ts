@@ -6,6 +6,7 @@ export interface Subject {
   name: string
   code: string | null
   credits: number | null
+  semester_id?: string | null
   created_at: string
 }
 
@@ -27,7 +28,8 @@ export async function getSubjects(): Promise<Subject[]> {
 export async function addSubject(
   name: string,
   code?: string,
-  credits?: number
+  credits?: number,
+  semesterId?: string
 ): Promise<Subject> {
   const {
     data: { user },
@@ -44,6 +46,8 @@ export async function addSubject(
       name,
       code: code || null,
       credits: credits ?? null,
+      // only sent when chosen, so adding subjects works before the update
+      ...(semesterId ? { semester_id: semesterId } : {}),
     })
     .select()
     .single()
@@ -62,6 +66,7 @@ export async function updateSubject(
     name?: string
     code?: string | null
     credits?: number | null
+    semester_id?: string | null
   }
 ): Promise<Subject> {
   const { data, error } = await supabase

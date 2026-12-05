@@ -13,6 +13,8 @@ import { getErrorMessage } from '../lib/errors'
 import { usePreferences } from '../lib/preferences'
 import { computeGpa, formatGpa, gradeFor, resolveScale, scaleMaxPoints } from '../lib/grading'
 import '../grading.css'
+import SemesterResults from '../components/SemesterResults'
+import { getSemesters, type Semester } from '../services/semesterService'
 import { formatDuration, formatShortDate } from '../lib/dates'
 import {
   buildMarkTrend,
@@ -86,6 +88,7 @@ export default function AnalyticsPage() {
   const [fatal, setFatal] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
+  const [semesters, setSemesters] = useState<Semester[]>([])
   const [range, setRange] = useState<RangeDays>(7)
   const [trendSubject, setTrendSubject] = useState('')
 
@@ -101,6 +104,15 @@ export default function AnalyticsPage() {
         getExams(),
       ])
 
+      // Optional: only exists once the semesters update has been run
+      let semesterList: Semester[] = []
+
+      try {
+        semesterList = await getSemesters()
+      } catch {
+        // not set up yet
+      }
+
       if (!isMounted) return
 
       const failures = results.filter(
@@ -113,6 +125,7 @@ export default function AnalyticsPage() {
       ) as [Subject[], Mark[], StudySession[], Assignment[], Exam[]]
 
       setData({ subjects, marks, sessions, assignments, exams })
+      setSemesters(semesterList)
 
       if (failures.length > 0) {
         console.error('Analytics loading errors:', failures)
@@ -313,7 +326,9 @@ export default function AnalyticsPage() {
         </article>
 
         <article className="analytics-summary-card">
-          <span className="analytics-summary-label">GPA (estimate)</span>
+          <span className="analytics-summary-label">
+            {semesters.length > 0 ? 'CGPA (estimate)' : 'GPA (estimate)'}
+          </span>
           <strong>{gpa.gpa === null ? '—' : formatGpa(gpa.gpa)}</strong>
           <span className="analytics-summary-note">
             {gpa.gpa === null
@@ -665,6 +680,16 @@ export default function AnalyticsPage() {
           )}
         </article>
       </section>
+
+      {semesters.length > 0 && (
+        <SemesterResults
+          semesters={semesters}
+          subjects={subjects}
+          marks={marks}
+          bands={scale.bands}
+          maxPoints={scaleMaxPoints(scale)}
+        />
+      )}
 
       <section className="analytics-panel analytics-insights-panel">
         <div className="analytics-panel-heading">
