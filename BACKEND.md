@@ -106,7 +106,6 @@
 | title | text |
 | plan_date | date |
 | description | text |
-| ai_generated | boolean |
 | created_at | timestamptz |
 
 ---

@@ -9,7 +9,6 @@ export const PAGES = [
   'Study Planner',
   'Materials',
   'Analytics',
-  'AI Assistant',
   'Settings',
 ] as const
 

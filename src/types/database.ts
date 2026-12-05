@@ -79,6 +79,5 @@ export interface StudyPlan {
   title: string
   plan_date: string
   description: string | null
-  ai_generated: boolean
   created_at: string
 }

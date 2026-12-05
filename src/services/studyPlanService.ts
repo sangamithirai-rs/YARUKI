@@ -6,7 +6,6 @@ export interface StudyPlan {
   title: string
   plan_date: string
   description: string | null
-  ai_generated: boolean
   created_at: string
 }
 
@@ -26,8 +25,7 @@ export async function getStudyPlans(): Promise<StudyPlan[]> {
 export async function addStudyPlan(
   title: string,
   planDate: string,
-  description?: string,
-  aiGenerated = false
+  description?: string
 ): Promise<StudyPlan> {
   const {
     data: { user },
@@ -44,7 +42,6 @@ export async function addStudyPlan(
       title,
       plan_date: planDate,
       description: description || null,
-      ai_generated: aiGenerated,
     })
     .select()
     .single()
@@ -62,7 +59,6 @@ export async function updateStudyPlan(
     title?: string
     plan_date?: string
     description?: string | null
-    ai_generated?: boolean
   }
 ): Promise<StudyPlan> {
   const { data, error } = await supabase

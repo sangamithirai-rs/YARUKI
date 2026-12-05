@@ -13,7 +13,6 @@ const ExamsPage = lazy(() => import('../pages/ExamsPage'))
 const AssignmentsPage = lazy(() => import('../pages/AssignmentsPage'))
 const StudyPlannerPage = lazy(() => import('../pages/StudyPlannerPage'))
 const MaterialsPage = lazy(() => import('../pages/MaterialsPage'))
-const AIAssistantPage = lazy(() => import('../pages/AIAssistantPage'))
 const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'))
 const SettingsPage = lazy(() => import('../pages/SettingsPage'))
 
@@ -115,9 +114,6 @@ function DashboardLayout({
 
       case 'Materials':
         return <MaterialsPage />
-
-      case 'AI Assistant':
-        return <AIAssistantPage />
 
       case 'Analytics':
         return <AnalyticsPage />

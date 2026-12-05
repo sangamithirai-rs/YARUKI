@@ -15,7 +15,6 @@ const navigationItems = [
   { label: 'Study Planner', icon: '▦' },
   { label: 'Materials', icon: '□' },
   { label: 'Analytics', icon: '↗' },
-  { label: 'AI Assistant', icon: '✦' },
 ]
 
 function Sidebar({

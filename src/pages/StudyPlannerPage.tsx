@@ -572,10 +572,6 @@ export default function StudyPlannerPage() {
                 {describeDays(days)}
               </span>
             ) : null}
-
-            {plan.ai_generated && (
-              <span className="study-plan-ai-badge">AI generated</span>
-            )}
           </div>
         </div>
 

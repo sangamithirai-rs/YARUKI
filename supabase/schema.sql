@@ -82,7 +82,6 @@ create table if not exists public.study_plans (
   title         text not null,
   plan_date     date,
   description   text,
-  ai_generated  boolean not null default false,
   created_at    timestamptz not null default now()
 );
 

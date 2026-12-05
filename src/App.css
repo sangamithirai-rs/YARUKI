@@ -3483,16 +3483,6 @@
   font-weight: 600;
 }
 
-.study-plan-ai-badge {
-  flex-shrink: 0;
-  padding: 5px 9px;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .study-plan-card-content {
   flex: 1;
 }
@@ -3903,297 +3893,6 @@
   }
 
   .material-card:hover {
-    transform: none;
-  }
-}
-/* =========================================
-   AI ASSISTANT
-========================================= */
-
-.ai-assistant-page {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.ai-assistant-page .page-header {
-  align-items: flex-start;
-}
-
-.ai-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  padding: 8px 12px;
-  color: var(--color-text-secondary);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.ai-status-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--color-accent);
-  border-radius: 50%;
-}
-
-.ai-chat-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 36px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-}
-
-.ai-chat-welcome {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.ai-assistant-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 20px;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  font-size: 27px;
-}
-
-.ai-chat-welcome .page-eyebrow {
-  margin-bottom: 10px;
-}
-
-.ai-chat-welcome h2 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-}
-
-.ai-chat-welcome > p:last-child {
-  max-width: 520px;
-  margin: 12px 0 0;
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.ai-prompt-suggestions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.ai-prompt-suggestion {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  padding: 14px 16px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease,
-    transform 160ms ease;
-}
-
-.ai-prompt-suggestion span {
-  color: var(--color-accent);
-  font-size: 17px;
-}
-
-.ai-prompt-suggestion:hover {
-  background: var(--color-surface-muted);
-  border-color: var(--color-border-strong);
-  transform: translateY(-1px);
-}
-
-.ai-chat-composer {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.ai-composer-label {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.ai-chat-composer textarea {
-  width: 100%;
-  min-height: 90px;
-  padding: 0;
-  color: var(--color-text);
-  background: transparent;
-  border: 0;
-  outline: none;
-  resize: vertical;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.ai-chat-composer textarea:focus {
-  box-shadow: none;
-}
-
-.ai-composer-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border);
-}
-
-.ai-composer-footer p {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.ai-setup-notice {
-  margin: 0;
-  padding: 12px 14px;
-  color: var(--color-text-secondary);
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.ai-capabilities {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.ai-capabilities h2 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
-.ai-capability-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.ai-capability-card {
-  padding: 22px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.ai-capability-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  margin-bottom: 16px;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-radius: 12px;
-  font-size: 18px;
-}
-
-.ai-capability-card h3 {
-  margin: 0 0 8px;
-  color: var(--color-text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.ai-capability-card p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-@media (max-width: 900px) {
-  .ai-capability-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .ai-assistant-page {
-    gap: 22px;
-  }
-
-  .ai-assistant-page .page-header {
-    flex-direction: column;
-  }
-
-  .ai-chat-panel {
-    gap: 22px;
-    padding: 20px;
-  }
-
-  .ai-prompt-suggestions {
-    grid-template-columns: 1fr;
-  }
-
-  .ai-composer-footer {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .ai-composer-footer .page-primary-button {
-    width: 100%;
-  }
-
-  .ai-capability-card {
-    padding: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-prompt-suggestion {
-    transition: none;
-  }
-
-  .ai-prompt-suggestion:hover {
     transform: none;
   }
 }
@@ -4843,69 +4542,6 @@
 .materials-edit-fields .form-field {
   min-width: 0;
 }
-/* AI Assistant conversation */
-.ai-conversation {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-height: 560px;
-  overflow-y: auto;
-  padding: 4px 2px;
-}
-
-.ai-message {
-  width: fit-content;
-  max-width: min(85%, 680px);
-  padding: 16px 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.ai-message-user {
-  align-self: flex-end;
-  background: var(--color-accent-soft);
-}
-
-.ai-message-assistant {
-  align-self: flex-start;
-  background: var(--color-bg);
-}
-
-.ai-message-label {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.ai-message p {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.ai-typing {
-  align-self: flex-start;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 13px;
-}
-
-@media (max-width: 640px) {
-  .ai-conversation {
-    max-height: 480px;
-  }
-
-  .ai-message {
-    max-width: 95%;
-    padding: 13px 14px;
-  }
-}
 
 /* Exams: next-exam card, toolbar, urgency, hints */
 
@@ -5108,7 +4744,6 @@
   }
 }
 
-
 /* Marks: grades, insights, chart, sort and target planner */
 
 .marks-percent-good {
@@ -5278,7 +4913,6 @@
   }
 }
 
-
 /* Assignments: progress, controls, groups, quick dates */
 
 .assignment-summary-card strong.assignment-alert {
@@ -5414,7 +5048,6 @@
   }
 }
 
-
 /* Assignments: explicit complete / reopen actions */
 
 .assignment-actions button.complete-action {
@@ -5452,7 +5085,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-
 
 /* Study planner: tabs, sessions list, 4-card overview */
 
@@ -5658,7 +5290,6 @@
     flex-wrap: wrap;
   }
 }
-
 
 /* Materials: 3-card overview, 3-field toolbar, file-type colours */
 

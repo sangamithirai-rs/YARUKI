@@ -15,7 +15,6 @@ YARUKI is a student productivity web application designed to help students organ
 - **Assignments** — Manage assignment tasks and deadlines.
 - **Study Planner** — Organize study sessions and plans.
 - **Materials** — Manage study materials.
-- **AI Assistant** — Explore study support through a demo chat. Real AI responses are not connected yet.
 - **Analytics** — View marks per subject and weekly study time.
 - **Settings** — View your account details.
 - **Authentication** — Sign up and log in with Supabase Auth.
