@@ -593,7 +593,7 @@ body {
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3vw, 37px);
+  font-size: clamp(26px, 2.3vw, 35px);
   font-weight: 600;
   line-height: 1.05;
 }
@@ -642,8 +642,16 @@ body {
 
 .dashboard-daybreak-content .dark-action {
   margin-top: 20px;
-  background: #292725;
-  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: #f8f6f0;
+  color: #354a38;
+  box-shadow: 0 4px 14px rgba(27, 40, 29, 0.16);
+}
+
+.dashboard-daybreak-content .dark-action:hover:not(:disabled) {
+  border-color: #fff;
+  background: #e9eee5;
+  color: #2f3c32;
 }
 
 .dashboard-daybreak-details {

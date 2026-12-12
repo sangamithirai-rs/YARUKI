@@ -470,14 +470,14 @@ function DashboardPage() {
                   {formatDuration(dayProgress.studiedMinutes)} studied ·{' '}
                   {formatDuration(Math.round(dayProgress.dailyGoalMinutes))} daily goal
                 </p>
+                <button
+                  className="dark-action"
+                  type="button"
+                  onClick={() => setActiveItem('Focus')}
+                >
+                  Start focus <span>→</span>
+                </button>
               </div>
-              <button
-                className="dark-action"
-                type="button"
-                onClick={() => setActiveItem('Focus')}
-              >
-                Start focus <span>→</span>
-              </button>
             </div>
 
             <aside className="dashboard-daybreak-details">
