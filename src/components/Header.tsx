@@ -24,12 +24,17 @@ function Header({ email, name }: HeaderProps) {
 
   const displayName =
     firstName.charAt(0).toUpperCase() + firstName.slice(1)
+  const today = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date())
 
   return (
     <header className="dashboard-header">
       <div className="header-left">
         <p className="header-eyebrow">
-          YOUR ACADEMIC SPACE
+          {today}
         </p>
 
         <h1>
