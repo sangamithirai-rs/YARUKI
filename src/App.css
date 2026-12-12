@@ -2917,6 +2917,28 @@
   padding-bottom: 56px;
 }
 
+.assignments-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.assignments-load-error button {
+  min-height: 34px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-error);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .assignments-overview {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4957,7 +4979,8 @@
 
 .assignments-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr);
+  grid-template-columns:
+    minmax(0, 1.5fr) minmax(180px, 1fr) minmax(180px, 1fr);
   gap: 16px;
   margin-bottom: 24px;
   padding: 18px;

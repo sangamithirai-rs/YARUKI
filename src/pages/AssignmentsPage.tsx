@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   addAssignment,
   deleteAssignment,
@@ -21,6 +21,15 @@ const MAX_TITLE_LENGTH = 100
 const MAX_DESCRIPTION_LENGTH = 1000
 
 type AssignmentFilter = 'all' | 'pending' | 'overdue' | 'completed'
+type AssignmentSort = 'due-asc' | 'due-desc' | 'title' | 'newest'
+
+type AssignmentFormSnapshot = {
+  title: string
+  description: string
+  dueDate: string
+  subjectId: string
+  completed: boolean
+}
 
 type AssignmentGroup = {
   key: string
@@ -112,6 +121,28 @@ function buildGroups(items: Assignment[]): AssignmentGroup[] {
   ].filter((group) => group.items.length > 0)
 }
 
+function sortAssignments(
+  items: Assignment[],
+  sortMode: AssignmentSort
+): Assignment[] {
+  return [...items].sort((a, b) => {
+    if (sortMode === 'title') {
+      return a.title.localeCompare(b.title)
+    }
+
+    if (sortMode === 'newest') {
+      return b.created_at.localeCompare(a.created_at)
+    }
+
+    if (!a.due_date && !b.due_date) return 0
+    if (!a.due_date) return 1
+    if (!b.due_date) return -1
+
+    const comparison = byDueDate(a, b)
+    return sortMode === 'due-desc' ? -comparison : comparison
+  })
+}
+
 function AssignmentsPage() {
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
@@ -120,25 +151,49 @@ function AssignmentsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [showForm, setShowForm] = useState(false)
   const [editingAssignment, setEditingAssignment] =
     useState<Assignment | null>(null)
+  const titleInputRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [subjectId, setSubjectId] = useState('')
   const [completed, setCompleted] = useState(false)
+  const [formSnapshot, setFormSnapshot] =
+    useState<AssignmentFormSnapshot | null>(null)
 
   const [filter, setFilter] = useState<AssignmentFilter>('all')
   const [search, setSearch] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('')
+  const [sortMode, setSortMode] = useState<AssignmentSort>(() => {
+    const saved = window.localStorage.getItem('yaruki.assignments.sort')
+    return saved === 'due-desc' ||
+      saved === 'title' ||
+      saved === 'newest'
+      ? saved
+      : 'due-asc'
+  })
+
+  const formDirty =
+    showForm &&
+    formSnapshot !== null &&
+    (title !== formSnapshot.title ||
+      description !== formSnapshot.description ||
+      dueDate !== formSnapshot.dueDate ||
+      subjectId !== formSnapshot.subjectId ||
+      completed !== formSnapshot.completed)
 
   useEffect(() => {
     let isMounted = true
 
     async function loadPageData() {
+      setLoadError('')
+
       try {
         const [assignmentData, subjectData] = await Promise.all([
           getAssignments(),
@@ -151,7 +206,9 @@ function AssignmentsPage() {
         }
       } catch (err) {
         if (isMounted) {
-          setError(getErrorMessage(err, 'Unable to load assignments.'))
+          setLoadError(
+            getErrorMessage(err, 'Unable to load assignments.')
+          )
         }
       } finally {
         if (isMounted) {
@@ -165,7 +222,50 @@ function AssignmentsPage() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [reloadKey])
+
+  useEffect(() => {
+    if (!showForm) return
+
+    titleInputRef.current?.focus()
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !saving) {
+        void (async () => {
+          if (
+            formDirty &&
+            !(await confirmDialog('Discard your unsaved assignment changes?', {
+              confirmLabel: 'Discard',
+              destructive: true,
+            }))
+          ) {
+            return
+          }
+
+          resetForm()
+        })()
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [showForm, saving, formDirty])
+
+  useEffect(() => {
+    window.localStorage.setItem('yaruki.assignments.sort', sortMode)
+  }, [sortMode])
+
+  useEffect(() => {
+    if (!formDirty) return
+
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [formDirty])
 
   function resetForm() {
     setTitle('')
@@ -174,27 +274,64 @@ function AssignmentsPage() {
     setSubjectId('')
     setCompleted(false)
     setEditingAssignment(null)
+    setFormSnapshot(null)
     setShowForm(false)
   }
 
+  async function closeForm() {
+    if (
+      formDirty &&
+      !(await confirmDialog('Discard your unsaved assignment changes?', {
+        confirmLabel: 'Discard',
+        destructive: true,
+      }))
+    ) {
+      return
+    }
+
+    resetForm()
+  }
+
+  function handleRetryLoad() {
+    setLoading(true)
+    setLoadError('')
+    setReloadKey((key) => key + 1)
+  }
+
   function openAddForm() {
-    setTitle('')
-    setDescription('')
-    setDueDate('')
-    setSubjectId('')
-    setCompleted(false)
+    const snapshot: AssignmentFormSnapshot = {
+      title: '',
+      description: '',
+      dueDate: '',
+      subjectId: '',
+      completed: false,
+    }
+    setTitle(snapshot.title)
+    setDescription(snapshot.description)
+    setDueDate(snapshot.dueDate)
+    setSubjectId(snapshot.subjectId)
+    setCompleted(snapshot.completed)
     setEditingAssignment(null)
+    setFormSnapshot(snapshot)
     setError('')
     setShowForm(true)
   }
 
   function openEditForm(assignment: Assignment) {
+    const snapshot: AssignmentFormSnapshot = {
+      title: assignment.title,
+      description: assignment.description ?? '',
+      dueDate: assignment.due_date ? toDateKey(assignment.due_date) : '',
+      subjectId: assignment.subject_id ?? '',
+      completed: assignment.completed,
+    }
     setEditingAssignment(assignment)
-    setTitle(assignment.title)
-    setDescription(assignment.description ?? '')
-    setDueDate(assignment.due_date ? toDateKey(assignment.due_date) : '')
-    setSubjectId(assignment.subject_id ?? '')
-    setCompleted(assignment.completed)
+    setTitle(snapshot.title)
+    setDescription(snapshot.description)
+    setDueDate(snapshot.dueDate)
+    setSubjectId(snapshot.subjectId)
+    setCompleted(snapshot.completed)
+    setFormSnapshot(snapshot)
     setError('')
     setShowForm(true)
   }
@@ -263,18 +400,36 @@ function AssignmentsPage() {
   async function handleToggleCompleted(assignment: Assignment) {
     if (togglingId || deletingId) return
 
+    const previousCompleted = assignment.completed
+    const optimisticAssignment = {
+      ...assignment,
+      completed: !previousCompleted,
+    }
+
     try {
       setTogglingId(assignment.id)
       setError('')
+      setAssignments((current) =>
+        current.map((item) =>
+          item.id === assignment.id ? optimisticAssignment : item
+        )
+      )
 
       const updated = await updateAssignment(assignment.id, {
-        completed: !assignment.completed,
+        completed: optimisticAssignment.completed,
       })
 
       setAssignments((current) =>
         current.map((item) => (item.id === updated.id ? updated : item))
       )
     } catch (err) {
+      setAssignments((current) =>
+        current.map((item) =>
+          item.id === assignment.id
+            ? { ...item, completed: previousCompleted }
+            : item
+        )
+      )
       setError(getErrorMessage(err, 'Unable to update assignment status.'))
     } finally {
       setTogglingId(null)
@@ -293,13 +448,16 @@ function AssignmentsPage() {
     try {
       setDeletingId(assignment.id)
       setError('')
-
-      await deleteAssignment(assignment.id)
-
       setAssignments((current) =>
         current.filter((item) => item.id !== assignment.id)
       )
+
+      await deleteAssignment(assignment.id)
     } catch (err) {
+      setAssignments((current) => {
+        if (current.some((item) => item.id === assignment.id)) return current
+        return [...current, assignment]
+      })
       setError(getErrorMessage(err, 'Unable to delete assignment.'))
     } finally {
       setDeletingId(null)
@@ -356,7 +514,10 @@ function AssignmentsPage() {
     return true
   })
 
-  const groups = buildGroups(filteredAssignments)
+  const groups = buildGroups(filteredAssignments).map((group) => ({
+    ...group,
+    items: sortAssignments(group.items, sortMode),
+  }))
   const filtersActive =
     filter !== 'all' || query !== '' || subjectFilter !== ''
 
@@ -401,6 +562,15 @@ function AssignmentsPage() {
         </div>
       )}
 
+      {loadError && !loading && (
+        <div className="page-error assignments-load-error" role="alert">
+          <span>{loadError}</span>
+          <button type="button" onClick={handleRetryLoad}>
+            Try again
+          </button>
+        </div>
+      )}
+
       <section className="assignments-overview">
         <div className="assignment-summary-card">
           <span>Pending</span>
@@ -429,14 +599,24 @@ function AssignmentsPage() {
             <strong>{completionRate}%</strong>
           </div>
 
-          <div className="assignment-progress-bar" aria-hidden="true">
+          <div
+            className="assignment-progress-bar"
+            role="progressbar"
+            aria-label="Assignment completion"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={completionRate}
+          >
             <span style={{ width: `${completionRate}%` }} />
           </div>
         </div>
       )}
 
       {showForm && (
-        <section className="subject-form-card assignment-form-card">
+        <section
+          className="subject-form-card assignment-form-card"
+          aria-busy={saving}
+        >
           <div className="subject-form-header">
             <div>
               <p className="page-eyebrow">
@@ -452,7 +632,7 @@ function AssignmentsPage() {
             <button
               type="button"
               className="form-close-button"
-              onClick={resetForm}
+              onClick={() => void closeForm()}
               aria-label="Close form"
             >
               ×
@@ -465,6 +645,7 @@ function AssignmentsPage() {
                 <label htmlFor="assignment-title">Assignment title</label>
                 <input
                   id="assignment-title"
+                  ref={titleInputRef}
                   autoFocus
                   type="text"
                   value={title}
@@ -581,7 +762,7 @@ function AssignmentsPage() {
               <button
                 type="button"
                 className="secondary-button"
-                onClick={resetForm}
+                onClick={() => void closeForm()}
                 disabled={saving}
               >
                 Cancel
@@ -603,7 +784,7 @@ function AssignmentsPage() {
         </section>
       )}
 
-      <section className="assignments-section">
+      <section className="assignments-section" aria-busy={loading}>
         <div className="assignments-toolbar">
           <div className="section-heading">
             <div>
@@ -664,12 +845,28 @@ function AssignmentsPage() {
                 ))}
               </select>
             </div>
+
+            <div className="form-field">
+              <label htmlFor="assignments-sort">Sort by</label>
+              <select
+                id="assignments-sort"
+                value={sortMode}
+                onChange={(event) =>
+                  setSortMode(event.target.value as AssignmentSort)
+                }
+              >
+                <option value="due-asc">Due date (soonest)</option>
+                <option value="due-desc">Due date (latest)</option>
+                <option value="title">Title (A-Z)</option>
+                <option value="newest">Newest first</option>
+              </select>
+            </div>
           </div>
         )}
 
         {loading ? (
           <div className="assignments-state-card">
-            <div className="state-spinner" />
+            <div className="state-spinner" aria-hidden="true" />
             <p>Loading your assignments...</p>
           </div>
         ) : assignments.length === 0 ? (
@@ -793,6 +990,7 @@ function AssignmentsPage() {
                             <button
                               type="button"
                               onClick={() => openEditForm(assignment)}
+                              aria-label={`Edit ${assignment.title}`}
                               disabled={
                                 togglingId === assignment.id ||
                                 deletingId === assignment.id
@@ -805,6 +1003,7 @@ function AssignmentsPage() {
                               type="button"
                               className="delete-action"
                               onClick={() => handleDelete(assignment)}
+                              aria-label={`Delete ${assignment.title}`}
                               disabled={
                                 deletingId === assignment.id ||
                                 togglingId === assignment.id
