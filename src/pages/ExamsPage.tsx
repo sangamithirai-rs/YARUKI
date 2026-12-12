@@ -10,6 +10,11 @@ import type { Exam } from '../services/examService'
 import { getSubjects } from '../services/subjectService'
 import type { Subject } from '../types/database'
 import { confirmDialog } from '../lib/confirm'
+import DaybreakScene from '../components/DaybreakScene'
+import EmptyState from '../components/EmptyState'
+import StatCard from '../components/StatCard'
+import { getSubjectHue } from '../lib/subjectColors'
+import './ExamsPage.css'
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 const MAX_TITLE_LENGTH = 100
@@ -42,23 +47,6 @@ function formatExamDate(value: string): string {
     month: 'short',
     year: 'numeric',
   })
-}
-
-function describeDays(days: number): string {
-  if (days === 0) return 'Today'
-  if (days === 1) return 'Tomorrow'
-  if (days === -1) return 'Yesterday'
-  if (days > 1) return `${days} days left`
-
-  return `${Math.abs(days)} days ago`
-}
-
-function getUrgencyClass(days: number): string {
-  if (days < 0) return 'exam-countdown-past'
-  if (days <= 3) return 'exam-countdown-urgent'
-  if (days <= 7) return 'exam-countdown-soon'
-
-  return ''
 }
 
 function compareByDate(a: Exam, b: Exam): number {
@@ -245,13 +233,12 @@ function ExamsPage() {
       ?? 'Subject unavailable'
   }
 
-  const upcomingAll = exams.filter(
-    (exam) => getDaysUntilExam(exam.exam_date) >= 0
-  )
+  const upcomingAll = exams
+    .filter((exam) => getDaysUntilExam(exam.exam_date) >= 0)
+    .sort(compareByDate)
   const pastAll = exams.filter(
     (exam) => getDaysUntilExam(exam.exam_date) < 0
   )
-  const nextExam = upcomingAll[0]
   const thisWeekCount = upcomingAll.filter(
     (exam) => getDaysUntilExam(exam.exam_date) <= 7
   ).length
@@ -290,6 +277,18 @@ function ExamsPage() {
       ? []
       : pastAll.filter(matchesFilters).sort((a, b) => compareByDate(b, a))
 
+  const featuredExam = upcomingExams[0]
+  const otherUpcomingExams = featuredExam
+    ? upcomingExams.slice(1)
+    : upcomingExams
+  const daysUntilFeatured = featuredExam
+    ? getDaysUntilExam(featuredExam.exam_date)
+    : null
+  const sunriseProgress =
+    daysUntilFeatured === null
+      ? 0
+      : Math.max(0, Math.min(1, 1 - daysUntilFeatured / 30))
+
   const filtersActive =
     query !== '' || subjectFilter !== '' || statusFilter !== 'all'
 
@@ -300,6 +299,29 @@ function ExamsPage() {
   }
 
   const selectedDateDays = examDate ? getDaysUntilExam(examDate) : null
+
+  function renderExamActions(exam: Exam) {
+    return (
+      <details className="exam-actions-menu">
+        <summary aria-label={`More actions for ${exam.title}`} title="More actions">
+          ⋯
+        </summary>
+        <div className="exam-actions-menu-items">
+          <button type="button" onClick={() => openEditForm(exam)}>
+            Edit
+          </button>
+          <button
+            type="button"
+            className="exam-delete-action"
+            onClick={() => handleDelete(exam)}
+            disabled={deletingId === exam.id}
+          >
+            {deletingId === exam.id ? 'Deleting…' : 'Delete'}
+          </button>
+        </div>
+      </details>
+    )
+  }
 
   return (
     <main className="page-main exams-page">
@@ -443,53 +465,81 @@ function ExamsPage() {
           <p>Loading your exams...</p>
         </div>
       ) : exams.length === 0 ? (
-        <section className="exams-state-card empty-state">
-          <div className="empty-state-icon">◷</div>
-          <h3>No exams scheduled</h3>
-          <p>
-            Add an exam date to keep your preparation organized.
-          </p>
-          <button
-            type="button"
-            className="page-primary-button"
-            onClick={openAddForm}
-          >
-            <span>+</span> Add your first exam
-          </button>
-        </section>
+        <EmptyState
+          title="No exams scheduled"
+          description="Add an exam date to keep your preparation organized."
+          action={
+            <button
+              type="button"
+              className="page-primary-button"
+              onClick={openAddForm}
+            >
+              <span>+</span> Add exam
+            </button>
+          }
+        />
       ) : (
         <>
-          <section className="exams-overview">
-            <div className="exam-summary-card exam-summary-card-next">
-              <span>Next exam</span>
-              <strong>
-                {nextExam ? nextExam.title : 'None scheduled'}
-              </strong>
-              {nextExam && (
-                <small>
-                  {formatExamDate(nextExam.exam_date)} ·{' '}
-                  {describeDays(getDaysUntilExam(nextExam.exam_date))}
-                </small>
-              )}
-            </div>
+          {featuredExam && daysUntilFeatured !== null && (
+            <section
+              className="exam-featured-card"
+              style={{
+                borderLeftColor: `hsl(${getSubjectHue(getSubjectName(featuredExam.subject_id))} 50% 52%)`,
+              }}
+              aria-labelledby="exam-featured-title"
+            >
+              <div className="exam-featured-copy">
+                <span className="exam-featured-kicker">NEXT EXAM</span>
+                <span
+                  className="exam-subject-badge"
+                  style={{
+                    backgroundColor: `hsl(${getSubjectHue(getSubjectName(featuredExam.subject_id))} 55% 88%)`,
+                  }}
+                >
+                  {getSubjectName(featuredExam.subject_id)}
+                </span>
+                <h2 id="exam-featured-title">{featuredExam.title}</h2>
+                <p className="exam-featured-date">
+                  {formatExamDate(featuredExam.exam_date)}
+                </p>
+                <strong className="exam-featured-countdown">
+                  {daysUntilFeatured === 0
+                    ? 'Today'
+                    : `${daysUntilFeatured} ${daysUntilFeatured === 1 ? 'day' : 'days'} to go`}
+                </strong>
+                {renderExamActions(featuredExam)}
+              </div>
+              <div className="exam-featured-sunrise" aria-hidden="true">
+                <DaybreakScene
+                  progress={sunriseProgress}
+                  className="exam-sunrise-scene"
+                />
+              </div>
+            </section>
+          )}
 
-            <div className="exam-summary-card">
-              <span>Upcoming exams</span>
-              <strong>{upcomingAll.length}</strong>
-            </div>
-
-            <div className="exam-summary-card">
-              <span>Within 7 days</span>
-              <strong>{thisWeekCount}</strong>
-            </div>
-
-            <div className="exam-summary-card">
-              <span>Past exams</span>
-              <strong>{pastAll.length}</strong>
-            </div>
+          <section className="exam-stat-grid" aria-label="Exam summary">
+            <StatCard
+              label="Upcoming exams"
+              value={upcomingAll.length}
+              detail="Scheduled from today"
+              tone="lavender"
+            />
+            <StatCard
+              label="Within 7 days"
+              value={thisWeekCount}
+              detail="Coming up soon"
+              tone="peach"
+            />
+            <StatCard
+              label="Past exams"
+              value={pastAll.length}
+              detail="Previously scheduled"
+              tone="sage"
+            />
           </section>
 
-          <div className="exams-toolbar">
+          <div className="exam-toolbar">
             <div className="form-field">
               <label htmlFor="exams-search">Search exams</label>
               <input
@@ -535,22 +585,24 @@ function ExamsPage() {
           </div>
 
           {upcomingExams.length === 0 && pastExams.length === 0 && (
-            <section className="exams-state-card empty-state">
-              <h3>No exams match your filters</h3>
-              <p>Try a different search or clear the filters.</p>
-              {filtersActive && (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={clearFilters}
-                >
-                  Clear filters
-                </button>
-              )}
-            </section>
+            <EmptyState
+              title="No exams match your filters"
+              description="Try a different search or clear the filters."
+              action={
+                filtersActive ? (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </button>
+                ) : undefined
+              }
+            />
           )}
 
-          {upcomingExams.length > 0 && (
+          {otherUpcomingExams.length > 0 && (
             <section className="exams-section">
               <div className="section-heading">
                 <div>
@@ -559,58 +611,47 @@ function ExamsPage() {
                 </div>
               </div>
 
-              <div className="exams-grid">
-                {upcomingExams.map((exam) => {
+              <div className="exam-list-grid">
+                {otherUpcomingExams.map((exam) => {
                   const daysUntil = getDaysUntilExam(exam.exam_date)
+                  const subjectHue = getSubjectHue(
+                    getSubjectName(exam.subject_id)
+                  )
 
                   return (
-                    <article className="exam-card" key={exam.id}>
-                      <div className="exam-card-top">
-                        <span className="exam-date-badge">
+                    <article
+                      className="exam-upcoming-card"
+                      key={exam.id}
+                      style={{
+                        borderLeftColor: `hsl(${subjectHue} 50% 52%)`,
+                      }}
+                    >
+                      <div className="exam-upcoming-meta">
+                        <span className="exam-upcoming-date">
                           {formatExamDate(exam.exam_date)}
                         </span>
-
-                        <span
-                          className={`exam-countdown ${getUrgencyClass(
-                            daysUntil
-                          )}`}
-                        >
-                          {describeDays(daysUntil)}
-                        </span>
+                        {renderExamActions(exam)}
                       </div>
-
-                      <div className="exam-card-content">
-                        <span className="exam-subject">
-                          {getSubjectName(exam.subject_id)}
-                        </span>
-
-                        <h3>{exam.title}</h3>
-
+                      <span
+                        className="exam-subject-badge"
+                        style={{
+                          backgroundColor: `hsl(${subjectHue} 55% 88%)`,
+                        }}
+                      >
+                        {getSubjectName(exam.subject_id)}
+                      </span>
+                      <h3>{exam.title}</h3>
+                      <strong className="exam-upcoming-countdown">
+                        {daysUntil === 0
+                          ? 'Today'
+                          : `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} to go`}
+                      </strong>
+                      <div className="exam-upcoming-content">
                         {exam.syllabus && (
                           <p className="exam-syllabus">
                             {exam.syllabus}
                           </p>
                         )}
-                      </div>
-
-                      <div className="exam-card-actions">
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(exam)}
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="delete-action"
-                          onClick={() => handleDelete(exam)}
-                          disabled={deletingId === exam.id}
-                        >
-                          {deletingId === exam.id
-                            ? 'Deleting...'
-                            : 'Delete'}
-                        </button>
                       </div>
                     </article>
                   )
@@ -629,41 +670,38 @@ function ExamsPage() {
               </div>
 
               <div className="past-exams-list">
-                {pastExams.map((exam) => (
-                  <article className="past-exam-row" key={exam.id}>
-                    <div className="past-exam-date">
-                      {formatExamDate(exam.exam_date)}
-                    </div>
+                {pastExams.map((exam) => {
+                  const subjectHue = getSubjectHue(
+                    getSubjectName(exam.subject_id)
+                  )
+                  const daysAgo = Math.abs(getDaysUntilExam(exam.exam_date))
 
-                    <div className="past-exam-details">
-                      <h3>{exam.title}</h3>
-                      <p>
-                        {getSubjectName(exam.subject_id)} ·{' '}
-                        {describeDays(getDaysUntilExam(exam.exam_date))}
-                      </p>
-                    </div>
-
-                    <div className="exam-card-actions">
-                      <button
-                        type="button"
-                        onClick={() => openEditForm(exam)}
+                  return (
+                    <article className="past-exam-row" key={exam.id}>
+                      <time
+                        className="past-exam-date"
+                        dateTime={exam.exam_date.slice(0, 10)}
                       >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        className="delete-action"
-                        onClick={() => handleDelete(exam)}
-                        disabled={deletingId === exam.id}
-                      >
-                        {deletingId === exam.id
-                          ? 'Deleting...'
-                          : 'Delete'}
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        {formatExamDate(exam.exam_date)}
+                      </time>
+                      <div className="past-exam-details">
+                        <h3>{exam.title}</h3>
+                        <span
+                          className="exam-subject-badge"
+                          style={{
+                            backgroundColor: `hsl(${subjectHue} 55% 88%)`,
+                          }}
+                        >
+                          {getSubjectName(exam.subject_id)}
+                        </span>
+                      </div>
+                      <span className="past-exam-age">
+                        {daysAgo} {daysAgo === 1 ? 'day' : 'days'} ago
+                      </span>
+                      {renderExamActions(exam)}
+                    </article>
+                  )
+                })}
               </div>
             </section>
           )}
