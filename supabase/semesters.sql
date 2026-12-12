@@ -12,7 +12,6 @@ create table if not exists public.semesters (
 );
 
 alter table public.semesters enable row level security;
-
 drop policy if exists "Users can view their own semesters" on public.semesters;
 drop policy if exists "Users can create their own semesters" on public.semesters;
 drop policy if exists "Users can update their own semesters" on public.semesters;
