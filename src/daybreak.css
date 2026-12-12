@@ -570,6 +570,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   padding: 7px 4px 5px;
   color: #fff;
 }
@@ -640,7 +641,7 @@ body {
 }
 
 .dashboard-daybreak-content .dark-action {
-  margin-top: auto;
+  margin-top: 20px;
   background: #292725;
   color: #fff;
 }
@@ -1677,10 +1678,10 @@ body {
 
 .focus-page-layout {
   display: grid;
-  width: min(1040px, 100%);
+  width: min(1080px, 100%);
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: clamp(24px, 3vw, 40px);
+  gap: clamp(24px, 3vw, 36px);
 }
 
 .focus-page-intro {
@@ -1726,7 +1727,7 @@ body {
 }
 
 .focus-page-goal-card {
-  max-width: 360px;
+  max-width: 100%;
   padding: 16px 18px;
   border: 1px solid rgba(255, 255, 255, 0.76);
   border-radius: 18px;
