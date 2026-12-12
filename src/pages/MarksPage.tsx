@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   addMark,
   deleteMark,
+  getAllMarks,
   getMarks,
   updateMark,
 } from '../services/markService'
@@ -10,6 +11,7 @@ import { getSubjects } from '../services/subjectService'
 import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import { parseDay, toDateKey } from '../lib/dates'
+import { getSubjectHue } from '../lib/subjectColors'
 import { confirmDialog } from '../lib/confirm'
 import { usePreferences } from '../lib/preferences'
 import { gradeFor, resolveScale } from '../lib/grading'
@@ -57,6 +59,9 @@ function compareChronological(a: Mark, b: Mark): number {
 function MarksPage() {
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [selectedSubjectId, setSelectedSubjectId] = useState('')
+  const [allMarks, setAllMarks] = useState<Mark[]>([])
+  const [trendLoading, setTrendLoading] = useState(true)
+  const [trendError, setTrendError] = useState('')
   const [loaded, setLoaded] = useState<{
     subjectId: string
     marks: Mark[]
@@ -104,6 +109,34 @@ function MarksPage() {
     }
 
     void loadSubjects()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadAllMarks() {
+      try {
+        const data = await getAllMarks()
+
+        if (isMounted) {
+          setAllMarks(data)
+        }
+      } catch (err) {
+        if (isMounted) {
+          setTrendError(getErrorMessage(err, 'Unable to load mark trends.'))
+        }
+      } finally {
+        if (isMounted) {
+          setTrendLoading(false)
+        }
+      }
+    }
+
+    void loadAllMarks()
 
     return () => {
       isMounted = false
@@ -246,6 +279,11 @@ function MarksPage() {
             mark.id === updated.id ? updated : mark
           )
         )
+        setAllMarks((current) =>
+          current.map((mark) =>
+            mark.id === updated.id ? updated : mark
+          )
+        )
       } else {
         const created = await addMark(
           selectedSubjectId,
@@ -256,6 +294,7 @@ function MarksPage() {
         )
 
         setMarks((current) => [...current, created])
+        setAllMarks((current) => [...current, created])
       }
 
       resetForm()
@@ -278,6 +317,9 @@ function MarksPage() {
       setError('')
       await deleteMark(mark.id)
       setMarks((current) =>
+        current.filter((item) => item.id !== mark.id)
+      )
+      setAllMarks((current) =>
         current.filter((item) => item.id !== mark.id)
       )
     } catch (err) {
@@ -376,17 +418,57 @@ function MarksPage() {
 
   // ---- progress chart ---------------------------------------------------
 
-  const chartWidth = 300
-  const chartHeight = 90
-  const chartPoints = chronological.map((mark, index) => ({
-    id: mark.id,
-    label: `${mark.assessment_name}: ${percentOf(mark).toFixed(1)}%`,
-    x:
-      chronological.length === 1
-        ? chartWidth / 2
-        : 12 + (index / (chronological.length - 1)) * (chartWidth - 24),
-    y: 8 + (1 - Math.min(100, percentOf(mark)) / 100) * (chartHeight - 16),
-  }))
+  const validChartMarks = allMarks.filter(
+    (mark) =>
+      mark.max_marks > 0 &&
+      mark.marks_obtained >= 0 &&
+      subjects.some((subject) => subject.id === mark.subject_id)
+  )
+  const chartDays = [...new Set(
+    validChartMarks.map((mark) =>
+      toDateKey(mark.assessment_date ?? mark.created_at)
+    )
+  )].sort()
+  const chartDayIndex = new Map(
+    chartDays.map((day, index) => [day, index])
+  )
+  const chartWidth = 640
+  const chartHeight = 220
+  const chartPadding = 18
+  const subjectSeries = subjects
+    .map((subject) => {
+      const points = validChartMarks
+        .filter((mark) => mark.subject_id === subject.id)
+        .map((mark) => {
+          const day = toDateKey(mark.assessment_date ?? mark.created_at)
+          const dayIndex = chartDayIndex.get(day) ?? 0
+          const score = percentOf(mark)
+
+          return {
+            id: mark.id,
+            name: mark.assessment_name,
+            day,
+            percent: score,
+            x:
+              chartDays.length < 2
+                ? chartWidth / 2
+                : chartPadding +
+                  (dayIndex / (chartDays.length - 1)) *
+                    (chartWidth - chartPadding * 2),
+            y:
+              chartPadding +
+              (1 - Math.min(100, score) / 100) *
+                (chartHeight - chartPadding * 2),
+          }
+        })
+        .sort((a, b) => a.day.localeCompare(b.day))
+
+      return { subject, points }
+    })
+    .filter((series) => series.points.length > 0)
+  const selectedSubjectColor = selectedSubject
+    ? `hsl(${getSubjectHue(selectedSubject.name)} 42% 34%)`
+    : '#fd8c4f'
 
   return (
     <main className="page-main marks-page">
@@ -516,53 +598,108 @@ function MarksPage() {
                   </small>
                 </div>
               </section>
-
-              {chronological.length >= 2 && (
-                <section className="marks-chart-card">
-                  <h2>Progress over time</h2>
-
-                  <svg
-                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                    role="img"
-                    aria-label="Assessment percentages in date order"
-                    preserveAspectRatio="none"
-                  >
-                    <line
-                      className="marks-chart-guide"
-                      x1="0"
-                      x2={chartWidth}
-                      y1={8 + (chartHeight - 16) / 2}
-                      y2={8 + (chartHeight - 16) / 2}
-                    />
-
-                    <polyline
-                      className="marks-chart-line"
-                      points={chartPoints
-                        .map((point) => `${point.x},${point.y}`)
-                        .join(' ')}
-                    />
-
-                    {chartPoints.map((point) => (
-                      <circle
-                        key={point.id}
-                        className="marks-chart-dot"
-                        cx={point.x}
-                        cy={point.y}
-                        r="3.5"
-                      >
-                        <title>{point.label}</title>
-                      </circle>
-                    ))}
-                  </svg>
-
-                  <p className="marks-chart-note">
-                    Each dot is one assessment, oldest on the left. The
-                    dashed line marks 50%.
-                  </p>
-                </section>
-              )}
             </>
           )}
+
+          <section className="marks-chart-card marks-subject-trends">
+            <div className="marks-trends-heading">
+              <div>
+                <p className="page-eyebrow">ASSESSMENT TRENDS</p>
+                <h2>Progress by subject</h2>
+              </div>
+              {chartDays.length > 0 && (
+                <div className="marks-trend-axis-labels" aria-hidden="true">
+                  <span>{parseDay(chartDays[0]).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                  })}</span>
+                  <span>{parseDay(chartDays[chartDays.length - 1]).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                  })}</span>
+                </div>
+              )}
+            </div>
+
+            {trendLoading ? (
+              <p className="marks-chart-note">Loading subject trends…</p>
+            ) : trendError ? (
+              <p className="marks-chart-error">{trendError}</p>
+            ) : subjectSeries.length === 0 ? (
+              <div className="marks-chart-empty">
+                <p>No assessments to chart yet.</p>
+                <span>Record marks to compare progress across subjects.</span>
+              </div>
+            ) : (
+              <>
+                <svg
+                  viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                  role="img"
+                  aria-label="Assessment percentage trends for each subject"
+                  preserveAspectRatio="none"
+                >
+                  <line
+                    className="marks-chart-guide"
+                    x1={chartPadding}
+                    x2={chartWidth - chartPadding}
+                    y1={chartPadding + (chartHeight - chartPadding * 2) / 2}
+                    y2={chartPadding + (chartHeight - chartPadding * 2) / 2}
+                  />
+                  {subjectSeries.map(({ subject, points }) => {
+                    const color = `hsl(${getSubjectHue(subject.name)} 42% 34%)`
+
+                    return (
+                      <g key={subject.id}>
+                        {points.length > 1 && (
+                          <polyline
+                            className="marks-chart-line"
+                            points={points
+                              .map((point) => `${point.x},${point.y}`)
+                              .join(' ')}
+                            style={{ stroke: color }}
+                          />
+                        )}
+                        {points.map((point) => (
+                          <circle
+                            key={point.id}
+                            className="marks-chart-dot"
+                            cx={point.x}
+                            cy={point.y}
+                            r="4"
+                            style={{ stroke: color }}
+                          >
+                            <title>
+                              {`${subject.name} · ${point.name} · ${point.percent.toFixed(
+                                1
+                              )}% · ${point.day}`}
+                            </title>
+                          </circle>
+                        ))}
+                      </g>
+                    )
+                  })}
+                </svg>
+
+                <div className="marks-subject-legend">
+                  {subjectSeries.map(({ subject }) => (
+                    <span key={subject.id}>
+                      <i
+                        aria-hidden="true"
+                        style={{
+                          backgroundColor: `hsl(${getSubjectHue(subject.name)} 42% 34%)`,
+                        }}
+                      />
+                      {subject.name}
+                    </span>
+                  ))}
+                </div>
+                <p className="marks-chart-note">
+                  Each color represents a subject; dots are assessment results.
+                  A single result appears as a point.
+                </p>
+              </>
+            )}
+          </section>
 
           {showForm && (
             <section className="subject-form-card marks-form-card">
@@ -740,21 +877,29 @@ function MarksPage() {
 
                       return (
                         <tr key={mark.id}>
-                          <td>
+                          <td
+                            className="marks-assessment-cell"
+                            data-label="Assessment"
+                          >
+                            <span
+                              className="marks-subject-indicator"
+                              aria-hidden="true"
+                              style={{ backgroundColor: selectedSubjectColor }}
+                            />
                             <strong>{mark.assessment_name}</strong>
                           </td>
-                          <td>
+                          <td data-label="Date">
                             {mark.assessment_date
                               ? parseDay(
                                   mark.assessment_date
                                 ).toLocaleDateString()
                               : '—'}
                           </td>
-                          <td>
+                          <td data-label="Score">
                             {formatNumber(mark.marks_obtained)} /{' '}
                             {formatNumber(mark.max_marks)}
                           </td>
-                          <td>
+                          <td data-label="Percentage">
                             <span
                               className={`marks-percent ${getPercentClass(
                                 score
@@ -765,14 +910,14 @@ function MarksPage() {
 
                             <div className="marks-bar" aria-hidden="true">
                               <span
-                                className={getPercentClass(score)}
                                 style={{
                                   width: `${Math.min(100, score)}%`,
+                                  backgroundColor: selectedSubjectColor,
                                 }}
                               />
                             </div>
                           </td>
-                          <td>
+                          <td data-label="Actions">
                             <div className="marks-row-actions">
                               <button
                                 type="button"

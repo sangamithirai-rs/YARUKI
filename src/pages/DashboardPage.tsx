@@ -26,6 +26,10 @@ import DashboardLayout from '../layouts/DashboardLayout'
 import Header from '../components/Header'
 import { usePreferences } from '../lib/preferences'
 import { computeGpa, formatGpa, resolveScale, scaleMaxPoints } from '../lib/grading'
+import { getDayProgress } from '../lib/dayProgress'
+import DaybreakScene from '../components/DaybreakScene'
+import ProgressRing from '../components/ProgressRing'
+import AppIcon from '../components/AppIcon'
 import '../grading.css'
 
 type DashboardData = {
@@ -314,9 +318,17 @@ function DashboardPage() {
   const summary = summarize(data)
   const scale = resolveScale(preferences.gradingScaleId, preferences.customBands)
   const gpa = computeGpa(data.subjects, data.marks, scale.bands)
-  const nextExam = summary.upcomingExams[0]
+  const nextExam = [...summary.upcomingExams].sort((a, b) =>
+    a.exam_date.localeCompare(b.exam_date)
+  )[0]
+  const dayProgress = getDayProgress(
+    data.sessions,
+    data.assignments,
+    preferences.weeklyGoalMinutes
+  )
   const setupComplete = summary.checklist.every((step) => step.done)
   const dash = '—'
+  const todayKey = dateKeyFromToday()
 
   const todayItems = [
     ...summary.todaySessions.map((session) => ({
@@ -336,6 +348,17 @@ function DashboardPage() {
       title: plan.title,
       detail: 'Study plan',
     })),
+    ...data.assignments
+      .filter(
+        (assignment) =>
+          assignment.due_date &&
+          toDateKey(assignment.due_date) === todayKey
+      )
+      .map((assignment) => ({
+        id: `assignment-${assignment.id}`,
+        title: assignment.title,
+        detail: assignment.completed ? 'Completed' : 'Due today',
+      })),
   ]
 
   return (
@@ -368,7 +391,7 @@ function DashboardPage() {
           >
             <div className="stat-top">
               <span>Subjects</span>
-              <span className="stat-icon">◈</span>
+              <span className="stat-icon"><AppIcon name="subjects" /></span>
             </div>
 
             <strong>{loading ? dash : summary.subjectCount}</strong>
@@ -383,7 +406,7 @@ function DashboardPage() {
           >
             <div className="stat-top">
               <span>Upcoming exams</span>
-              <span className="stat-icon">◷</span>
+              <span className="stat-icon"><AppIcon name="exams" /></span>
             </div>
 
             <strong>{loading ? dash : summary.upcomingExams.length}</strong>
@@ -406,7 +429,7 @@ function DashboardPage() {
           >
             <div className="stat-top">
               <span>Pending tasks</span>
-              <span className="stat-icon">✓</span>
+              <span className="stat-icon"><AppIcon name="assignments" /></span>
             </div>
 
             <strong>{loading ? dash : summary.pendingCount}</strong>
@@ -431,7 +454,7 @@ function DashboardPage() {
           >
             <div className="stat-top">
               <span>Study this week</span>
-              <span className="stat-icon">◒</span>
+              <span className="stat-icon"><AppIcon name="analytics" /></span>
             </div>
 
             <strong>
@@ -448,47 +471,93 @@ function DashboardPage() {
 
         {/* TODAY + PERFORMANCE */}
         <section className="dashboard-grid">
-          <div className="dashboard-panel focus-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="panel-kicker">TODAY</p>
-                <h2>Your day</h2>
+          <div className="dashboard-daybreak-panel">
+            <DaybreakScene
+              progress={dayProgress.progress}
+              className="dashboard-daybreak-scene"
+            />
+            <div className="dashboard-daybreak-content">
+              <div className="dashboard-daybreak-heading">
+                <div>
+                  <p className="panel-kicker">TODAY · {new Intl.DateTimeFormat(
+                    undefined,
+                    { weekday: 'long', month: 'short', day: 'numeric' }
+                  ).format(new Date())}</p>
+                  <h2>Your day</h2>
+                </div>
+                <ProgressRing
+                  progress={dayProgress.progress}
+                  label="daily goal"
+                  valueText={`${Math.round(dayProgress.progress * 100)}%`}
+                  size={78}
+                />
               </div>
-
-              <span className="panel-number">
-                {loading ? dash : String(todayItems.length).padStart(2, '0')}
-              </span>
+              <p className="dashboard-daybreak-summary">
+                {loading
+                  ? 'Loading your day…'
+                  : `You have ${todayItems.length} ${
+                      todayItems.length === 1 ? 'task' : 'tasks'
+                    } for today.`}
+              </p>
+              <p className="dashboard-daybreak-minutes">
+                {formatDuration(dayProgress.studiedMinutes)} studied ·{' '}
+                {formatDuration(Math.round(dayProgress.dailyGoalMinutes))} daily goal
+              </p>
+              <button
+                className="dark-action"
+                type="button"
+                onClick={() => setActiveItem('Focus')}
+              >
+                Start focus <span>→</span>
+              </button>
             </div>
 
-            {loading ? (
-              <p className="panel-text">Loading…</p>
-            ) : todayItems.length === 0 ? (
-              <p className="panel-text">
-                Nothing planned for today. Block out a study session to
-                stay on track.
-              </p>
-            ) : (
-              <div className="today-list">
-                {todayItems.map((item) => (
-                  <div className="snapshot-row" key={item.id}>
-                    <span>{item.title}</span>
-                    <strong>{item.detail}</strong>
-                  </div>
-                ))}
-              </div>
-            )}
+            <aside className="dashboard-daybreak-details">
+              <section className="dashboard-daybreak-exam">
+                <p className="daybreak-detail-label">NEXT EXAM</p>
+                {loading ? (
+                  <p className="daybreak-detail-muted">Loading exams…</p>
+                ) : nextExam ? (
+                  <>
+                    <strong>{nextExam.title}</strong>
+                    <span>
+                      {describeDays(daysFromToday(nextExam.exam_date))} ·{' '}
+                      {formatShortDate(nextExam.exam_date)}
+                    </span>
+                  </>
+                ) : (
+                  <p className="daybreak-detail-muted">No exam scheduled</p>
+                )}
+              </section>
 
-            <button
-              className="dark-action"
-              type="button"
-              onClick={() => setActiveItem('Study Planner')}
-            >
-              {todayItems.length === 0 ? 'Start planning' : 'Open planner'}
-              <span>→</span>
-            </button>
+              <section className="dashboard-daybreak-plans">
+                <p className="daybreak-detail-label">TODAY’S PLANS</p>
+                {loading ? (
+                  <p className="daybreak-detail-muted">Loading your plans…</p>
+                ) : todayItems.length > 0 ? (
+                  <ul>
+                    {todayItems.slice(0, 3).map((item) => (
+                      <li key={item.id}>
+                        <span>{item.title}</span>
+                        <small>{item.detail}</small>
+                      </li>
+                    ))}
+                    {todayItems.length > 3 && (
+                      <li className="daybreak-more-plans">
+                        +{todayItems.length - 3} more
+                      </li>
+                    )}
+                  </ul>
+                ) : (
+                  <p className="daybreak-detail-muted">
+                    No plans yet. Add a study session or plan for today.
+                  </p>
+                )}
+              </section>
+            </aside>
           </div>
 
-          <div className="dashboard-panel">
+          <div className="dashboard-panel dashboard-marks-panel">
             <div className="panel-heading">
               <div>
                 <p className="panel-kicker">PERFORMANCE</p>

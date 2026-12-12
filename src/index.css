@@ -6,17 +6,23 @@
   color-scheme: light;
 
   /* COLORS */
-  --color-bg: #f7f5f0;
-  --color-surface: #ffffff;
-  --color-surface-muted: #fbfaf7;
+  --color-bg: #ffd3bd;
+  --color-surface: rgba(255, 255, 255, 0.9);
+  --color-surface-muted: rgba(255, 255, 255, 0.68);
+  --daybreak-glass: rgba(255, 255, 255, 0.55);
+  --daybreak-coral: #fd8c4f;
+  --daybreak-pink: #ffb3c6;
+  --daybreak-peach: #ffd3bd;
+  --daybreak-success: #5fcf80;
+  --daybreak-indigo: #22213f;
 
-  --color-text: #171717;
-  --color-text-secondary: #62605b;
-  --color-text-muted: #8a877f;
+  --color-text: #292725;
+  --color-text-secondary: #5f5a56;
+  --color-text-muted: #817973;
 
-  --color-accent: #9a8064;
-  --color-accent-hover: #856b50;
-  --color-accent-soft: #eee7dc;
+  --color-accent: #fd8c4f;
+  --color-accent-hover: #e9713a;
+  --color-accent-soft: #ffe4d5;
 
   --color-border: #e6e1d8;
   --color-border-strong: #d8d1c6;
@@ -34,9 +40,9 @@
      ------------------------------------------------------- */
 
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 
   /* -------------------------------------------------------
      SHADOWS
@@ -86,6 +92,9 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+
+  --font-display: "Bodoni MT", "Iowan Old Style", Georgia, serif;
+  --font-handwritten: "Segoe Script", "Bradley Hand", cursive;
 }
 
 /* =========================================================
@@ -102,20 +111,21 @@
      and autofill in dark too */
   color-scheme: dark;
 
-  --color-bg: #151311;
-  --color-surface: #211e1b;
-  --color-surface-muted: #1a1815;
+  --color-bg: #17172f;
+  --color-surface: rgba(40, 39, 67, 0.92);
+  --color-surface-muted: rgba(55, 53, 83, 0.74);
+  --daybreak-glass: rgba(40, 39, 67, 0.72);
 
-  --color-text: #f3eee6;
-  --color-text-secondary: #cbc3b6;
-  --color-text-muted: #a39b8e;
+  --color-text: #f8f2f1;
+  --color-text-secondary: #ded8e5;
+  --color-text-muted: #b7aec4;
 
-  --color-accent: #d2b48c;
-  --color-accent-hover: #e3c9a6;
-  --color-accent-soft: #2f2820;
+  --color-accent: #ffad79;
+  --color-accent-hover: #ffc09a;
+  --color-accent-soft: #403553;
 
-  --color-border: #35302a;
-  --color-border-strong: #554d43;
+  --color-border: rgba(237, 223, 255, 0.16);
+  --color-border-strong: rgba(237, 223, 255, 0.28);
 
   --color-success: #7fc890;
   --color-success-bg: #17291d;
@@ -135,7 +145,7 @@
   --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.6);
 
-  --focus-ring: 0 0 0 3px rgba(210, 180, 140, 0.38);
+  --focus-ring: 0 0 0 3px rgba(255, 173, 121, 0.48);
   --focus-ring-dark: 0 0 0 3px rgba(243, 238, 230, 0.35);
 }
 
@@ -258,7 +268,7 @@ body,
 
 html {
   min-height: 100%;
-  background: var(--color-bg);
+  background: linear-gradient(125deg, #ffd3bd 0%, #ffb3c6 100%) fixed;
 }
 
 body {

@@ -12,8 +12,6 @@ function getGreeting(): string {
   return 'Good evening'
 }
 
-import ThemeToggle from "./ThemeToggle";
-
 function Header({ email, name }: HeaderProps) {
   const fullName =
     name?.trim() ||
@@ -41,22 +39,8 @@ function Header({ email, name }: HeaderProps) {
         </p>
       </div>
 
-      <div className="profile-chip">
-        <div className="profile-avatar">
-          {displayName.charAt(0).toUpperCase()}
-        </div>
-
-        <div className="profile-info">
-          <strong>{fullName}</strong>
-
-          <span>{email}</span>
-        </div>
-      </div>
-      <ThemeToggle />
     </header>
   )
 }
 
 export default Header;
-
-// Export the Header component as default

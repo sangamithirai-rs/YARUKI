@@ -1,4 +1,5 @@
 import { toggleTheme, useIsDark } from '../lib/theme'
+import AppIcon from './AppIcon'
 
 /**
  * Header button that switches between the light and dark themes.
@@ -17,7 +18,7 @@ export default function ThemeToggle() {
       aria-label={label}
       title={label}
     >
-      <span aria-hidden="true">{isDark ? '☀' : '☾'}</span>
+      <AppIcon name={isDark ? 'sun' : 'moon'} />
     </button>
   )
 }

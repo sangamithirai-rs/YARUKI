@@ -8,12 +8,15 @@ import {
 import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import { daysFromToday } from '../lib/dates'
+import { getSubjectHue } from '../lib/subjectColors'
 import { getAllMarks } from '../services/markService'
 import { getExams } from '../services/examService'
 import { getAssignments } from '../services/assignmentService'
 import { getMaterials } from '../services/materialService'
 import { getStudySessions } from '../services/SessionService'
 import { confirmDialog } from '../lib/confirm'
+import AppIcon from '../components/AppIcon'
+import ProgressRing from '../components/ProgressRing'
 import SemesterBar from '../components/SemesterBar'
 import {
   getSemesters,
@@ -64,17 +67,6 @@ function getAverage(stats?: SubjectStats): number | null {
     : null
 }
 
-// Gives each subject its own soft colour, always the same for the same name.
-function getSubjectHue(name: string): number {
-  let hue = 0
-
-  for (const character of name) {
-    hue = (hue * 31 + character.charCodeAt(0)) % 360
-  }
-
-  return hue
-}
-
 function SubjectsPage() {
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [loading, setLoading] = useState(true)
@@ -94,6 +86,7 @@ function SubjectsPage() {
   const [search, setSearch] = useState('')
   const [sortMode, setSortMode] = useState<SortMode>('added')
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [openActionsId, setOpenActionsId] = useState<string | null>(null)
 
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [semestersReady, setSemestersReady] = useState(false)
@@ -770,45 +763,59 @@ function SubjectsPage() {
                 className="subject-card"
               >
                 <div className="subject-card-top">
-                  <div
-                    className="subject-symbol"
-                    style={{
-                      background: `hsl(${getSubjectHue(subject.name)} 40% 92%)`,
-                      color: `hsl(${getSubjectHue(subject.name)} 35% 32%)`,
+                  <div className="subject-card-identity">
+                    <div
+                      className="subject-symbol"
+                      style={{
+                        background: `hsl(${getSubjectHue(subject.name)} 52% 91%)`,
+                        color: `hsl(${getSubjectHue(subject.name)} 42% 31%)`,
+                      }}
+                    >
+                      <AppIcon name="subjects" />
+                    </div>
+                  </div>
+
+                  <details
+                    className="subject-actions-menu"
+                    open={openActionsId === subject.id}
+                    onToggle={(event) => {
+                      const isOpen = event.currentTarget.open
+
+                      setOpenActionsId((current) =>
+                        isOpen
+                          ? subject.id
+                          : current === subject.id
+                            ? null
+                            : current
+                      )
                     }}
                   >
-                    {subject.name
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
-
-                  <div className="subject-actions">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openEditForm(subject)
-                      }
-                      aria-label={`Edit ${subject.name}`}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      className="delete-action"
-                      onClick={() =>
-                        handleDelete(subject)
-                      }
-                      disabled={
-                        deletingId === subject.id
-                      }
-                      aria-label={`Delete ${subject.name}`}
-                    >
-                      {deletingId === subject.id
-                        ? 'Deleting...'
-                        : 'Delete'}
-                    </button>
-                  </div>
+                    <summary aria-label={`More actions for ${subject.name}`}>
+                      <span aria-hidden="true">⋯</span>
+                    </summary>
+                    <div className="subject-actions-menu-items">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenActionsId(null)
+                          openEditForm(subject)
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="delete-action"
+                        onClick={() => {
+                          setOpenActionsId(null)
+                          void handleDelete(subject)
+                        }}
+                        disabled={deletingId === subject.id}
+                      >
+                        {deletingId === subject.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </div>
+                  </details>
                 </div>
 
                 <div className="subject-card-content">
@@ -846,31 +853,50 @@ function SubjectsPage() {
                       )}
                   </div>
 
-                  <div className="subject-stats">
-                    {(() => {
-                      const item = stats[subject.id]
-                      const average = getAverage(item)
-                      const chips = [
-                        average !== null
-                          ? `${Math.round(average)}% average`
-                          : '',
-                        item?.upcomingExams
-                          ? plural(item.upcomingExams, 'upcoming exam')
-                          : '',
-                        item?.pendingAssignments
-                          ? plural(item.pendingAssignments, 'pending task')
-                          : '',
-                        item?.materials
-                          ? plural(item.materials, 'material')
-                          : '',
-                      ].filter(Boolean)
+                  <div className="subject-card-footer">
+                    <div className="subject-stats">
+                      {(() => {
+                        const item = stats[subject.id]
+                        const chips = [
+                          item?.upcomingExams
+                            ? plural(item.upcomingExams, 'upcoming exam')
+                            : '',
+                          item?.pendingAssignments
+                            ? plural(item.pendingAssignments, 'pending task')
+                            : '',
+                          item?.materials
+                            ? plural(item.materials, 'material')
+                            : '',
+                        ].filter(Boolean)
 
-                      return chips.length > 0 ? (
-                        chips.map((chip) => (
-                          <span key={chip}>{chip}</span>
-                        ))
+                        return chips.length > 0 ? (
+                          chips.map((chip) => (
+                            <span key={chip}>{chip}</span>
+                          ))
+                        ) : (
+                          <small>Nothing linked yet</small>
+                        )
+                      })()}
+                    </div>
+                    {(() => {
+                      const average = getAverage(stats[subject.id])
+
+                      return average !== null ? (
+                        <ProgressRing
+                          progress={average / 100}
+                          label="average"
+                          valueText={`${Math.round(average)}%`}
+                          size={72}
+                        />
                       ) : (
-                        <small>Nothing linked yet</small>
+                        <div
+                          className="subject-average-empty"
+                          role="img"
+                          aria-label="No marks recorded"
+                        >
+                          <strong>—</strong>
+                          <span>No marks</span>
+                        </div>
                       )
                     })()}
                   </div>

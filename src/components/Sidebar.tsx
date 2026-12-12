@@ -6,15 +6,18 @@ interface SidebarProps {
   onClose: () => void
 }
 
-const navigationItems = [
-  { label: 'Dashboard', icon: '⌂' },
-  { label: 'Subjects', icon: '◈' },
-  { label: 'Marks', icon: '▤' },
-  { label: 'Exams', icon: '◷' },
-  { label: 'Assignments', icon: '✓' },
-  { label: 'Study Planner', icon: '▦' },
-  { label: 'Materials', icon: '□' },
-  { label: 'Analytics', icon: '↗' },
+import AppIcon, { type AppIconName } from './AppIcon'
+
+const navigationItems: { label: string; icon: AppIconName }[] = [
+  { label: 'Dashboard', icon: 'dashboard' },
+  { label: 'Focus', icon: 'focus' },
+  { label: 'Subjects', icon: 'subjects' },
+  { label: 'Marks', icon: 'marks' },
+  { label: 'Exams', icon: 'exams' },
+  { label: 'Assignments', icon: 'assignments' },
+  { label: 'Study Planner', icon: 'planner' },
+  { label: 'Materials', icon: 'materials' },
+  { label: 'Analytics', icon: 'analytics' },
 ]
 
 function Sidebar({
@@ -55,7 +58,7 @@ function Sidebar({
             onClick={() => onNavigate(item.label)}
           >
             <span className="sidebar-icon" aria-hidden="true">
-              {item.icon}
+              <AppIcon name={item.icon} />
             </span>
             <span>{item.label}</span>
           </button>
@@ -72,7 +75,7 @@ function Sidebar({
           onClick={() => onNavigate('Settings')}
         >
           <span className="sidebar-icon" aria-hidden="true">
-            ⚙
+            <AppIcon name="settings" />
           </span>
           <span>Settings</span>
         </button>

@@ -6,6 +6,8 @@ import FocusTimerChip from '../components/FocusTimerChip'
 import ErrorBoundary from '../components/ErrorBoundary'
 import OfflineBanner from '../components/OfflineBanner'
 import ConfirmHost from '../components/ConfirmHost'
+import WorkspaceTopBar from '../components/WorkspaceTopBar'
+import AppIcon from '../components/AppIcon'
 
 const SubjectsPage = lazy(() => import('../pages/SubjectsPage'))
 const MarksPage = lazy(() => import('../pages/MarksPage'))
@@ -15,6 +17,7 @@ const StudyPlannerPage = lazy(() => import('../pages/StudyPlannerPage'))
 const MaterialsPage = lazy(() => import('../pages/MaterialsPage'))
 const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'))
 const SettingsPage = lazy(() => import('../pages/SettingsPage'))
+const FocusPage = lazy(() => import('../pages/FocusPage'))
 
 interface DashboardLayoutProps {
   children: React.ReactNode
@@ -25,6 +28,7 @@ interface DashboardLayoutProps {
 
 function DashboardLayout({
   children,
+  email,
   activeItem,
   onNavigate,
 }: DashboardLayoutProps) {
@@ -97,6 +101,8 @@ function DashboardLayout({
 
   function renderPage() {
     switch (activeItem) {
+      case 'Focus':
+        return <FocusPage />
       case 'Subjects':
         return <SubjectsPage />
 
@@ -156,6 +162,11 @@ function DashboardLayout({
 
       <div className="dashboard-content" ref={contentRef} tabIndex={-1}>
         <OfflineBanner />
+        <WorkspaceTopBar
+          activePage={activeItem}
+          email={email}
+          onNavigate={handleNavigate}
+        />
 
         <div className="mobile-topbar">
           <button
@@ -189,9 +200,41 @@ function DashboardLayout({
       </div>
 
       <FocusTimerChip
-        hidden={activeItem === 'Study Planner'}
-        onOpen={() => handleNavigate('Study Planner')}
+        hidden={activeItem === 'Focus'}
+        onOpen={() => handleNavigate('Focus')}
       />
+
+      <nav className="mobile-tabbar" aria-label="Quick navigation">
+        {[
+          { label: 'Dashboard', icon: 'dashboard' as const },
+          { label: 'Subjects', icon: 'subjects' as const },
+          { label: 'Study Planner', icon: 'planner' as const },
+          { label: 'Analytics', icon: 'analytics' as const },
+        ].map((item) => (
+          <button
+            type="button"
+            key={item.label}
+            className={activeItem === item.label ? 'active' : ''}
+            onClick={() => handleNavigate(item.label)}
+            aria-current={activeItem === item.label ? 'page' : undefined}
+          >
+            <AppIcon name={item.icon} />
+            <span>{item.label === 'Study Planner' ? 'Planner' : item.label}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="mobile-tabbar-add"
+          onClick={() => {
+            handleNavigate('Assignments')
+            window.dispatchEvent(new CustomEvent('yaruki:quick-add'))
+          }}
+          aria-label="Quick add an assignment"
+        >
+          <AppIcon name="plus" />
+          <span>Add</span>
+        </button>
+      </nav>
 
       <ConfirmHost />
     </div>

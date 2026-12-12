@@ -1,0 +1,164 @@
+.daybreak-scene {
+  --day-progress: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 220px;
+  background: linear-gradient(180deg, #a5a1d0 0%, #d4aac4 48%, #f5b5a3 100%);
+}
+
+.daybreak-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 215, 164, 0.05), #ffd398);
+  opacity: var(--day-progress);
+}
+
+.daybreak-sky-warmth {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 10%, rgba(255, 170, 144, 0.62) 100%);
+  opacity: var(--warm-opacity);
+}
+
+.daybreak-rays {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100vw, 1100px);
+  height: 88%;
+  transform: translateX(-50%);
+  opacity: var(--ray-opacity);
+  background: repeating-conic-gradient(
+    from 270deg at 50% 100%,
+    transparent 0deg 7deg,
+    rgba(255, 241, 197, 0.26) 7deg 9deg,
+    transparent 9deg 17deg
+  );
+  mask-image: linear-gradient(to top, #000, transparent 85%);
+}
+
+.daybreak-sun {
+  position: absolute;
+  left: 50%;
+  top: var(--sun-top);
+  width: clamp(72px, 13vw, 150px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff5cc, #ffca8d);
+  box-shadow: 0 0 45px 17px rgba(255, 222, 169, 0.42),
+    0 0 120px 55px rgba(255, 178, 149, 0.28);
+  transition: transform 1.2s ease-out;
+}
+
+.daybreak-sun span {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: rgba(255, 235, 193, 0.16);
+  filter: blur(18px);
+}
+
+.daybreak-cloud {
+  position: absolute;
+  width: clamp(90px, 15vw, 180px);
+  fill: rgba(255, 248, 243, 0.44);
+  animation: daybreak-drift 54s linear infinite alternate;
+}
+
+.daybreak-cloud-one {
+  top: 20%;
+  left: 9%;
+}
+
+.daybreak-cloud-two {
+  top: 35%;
+  right: 12%;
+  width: clamp(75px, 12vw, 140px);
+  opacity: 0.72;
+  animation-duration: 68s;
+  animation-direction: alternate-reverse;
+}
+
+.daybreak-cloud-three {
+  top: 11%;
+  left: 55%;
+  width: clamp(65px, 10vw, 120px);
+  opacity: 0.56;
+  animation-duration: 76s;
+}
+
+.daybreak-landscape {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 40%;
+}
+
+.daybreak-hill-back {
+  fill: rgba(145, 130, 168, 0.48);
+}
+
+.daybreak-hill-front {
+  fill: rgba(79, 91, 109, 0.72);
+}
+
+.daybreak-scene-shade {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(35, 38, 58, 0.18));
+  pointer-events: none;
+}
+
+.theme-dark .daybreak-scene {
+  background: linear-gradient(180deg, #171936, #32314f 54%, #80546a);
+}
+
+.theme-dark .daybreak-scene::before {
+  background: linear-gradient(180deg, #20203f, #f8ac81);
+  opacity: var(--twilight-glow-opacity);
+}
+
+.theme-dark .daybreak-hill-front {
+  fill: #25243b;
+}
+
+.theme-dark .daybreak-scene::after {
+  content: "";
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 100px;
+  height: 100px;
+  background:
+    radial-gradient(circle at 50% 50%, #fff0c8 0 16px, transparent 17px),
+    radial-gradient(circle at 15% 23%, rgba(255, 255, 255, 0.9) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 17%, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 25% 80%, rgba(255, 255, 255, 0.6) 0 1px, transparent 2px);
+  filter: drop-shadow(0 0 18px rgba(255, 229, 176, 0.45));
+}
+
+.daybreak-scene-paused *,
+.daybreak-scene-paused::before {
+  animation-play-state: paused !important;
+}
+
+@keyframes daybreak-drift {
+  from {
+    translate: -10px 0;
+  }
+  to {
+    translate: 25px 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daybreak-scene *,
+  .daybreak-scene::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

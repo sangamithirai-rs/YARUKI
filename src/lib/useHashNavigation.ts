@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export const PAGES = [
   'Dashboard',
+  'Focus',
   'Subjects',
   'Marks',
   'Exams',
