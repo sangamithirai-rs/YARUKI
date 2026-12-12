@@ -1,7 +1,11 @@
 /* Daybreak workspace shell and shared visual primitives. */
 
 body {
-  background: linear-gradient(125deg, #ffd3bd 0%, #ffb3c6 100%) fixed;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(133, 153, 119, 0.13), transparent 36%),
+    radial-gradient(ellipse at 92% 82%, rgba(196, 171, 126, 0.1), transparent 38%),
+    var(--color-bg);
+  background-attachment: fixed;
 }
 
 html.theme-dark .page-primary-button,
@@ -10,7 +14,10 @@ html.theme-dark .dark-action {
 }
 
 html.theme-dark body {
-  background: linear-gradient(130deg, #17172f 0%, #282646 58%, #563d58 100%) fixed;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(98, 132, 96, 0.22), transparent 38%),
+    radial-gradient(ellipse at 92% 82%, rgba(157, 133, 82, 0.11), transparent 40%),
+    linear-gradient(135deg, #1d261f 0%, #253027 56%, #202820 100%) fixed;
 }
 
 .dashboard-shell {
@@ -31,19 +38,19 @@ html.theme-dark body {
   padding: 22px 14px 16px;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 26px;
-  background: #fd8c4f;
-  color: #292725;
-  box-shadow: 0 12px 36px rgba(111, 63, 54, 0.14);
+  background: var(--daybreak-indigo);
+  color: #f8f6f0;
+  box-shadow: 0 12px 36px rgba(47, 65, 50, 0.18);
 }
 
 .sidebar-brand {
   margin-bottom: 30px;
-  color: #292725;
+  color: #f8f6f0;
 }
 
 .sidebar-brand .brand-mark {
-  background: #292725;
-  color: #fff;
+  background: #f8f6f0;
+  color: var(--daybreak-indigo);
 }
 
 .sidebar-nav {
@@ -53,7 +60,7 @@ html.theme-dark body {
 .sidebar-item {
   min-height: 43px;
   border-radius: 12px;
-  color: rgba(41, 39, 37, 0.78);
+  color: rgba(248, 246, 240, 0.82);
   font-weight: 580;
   transition:
     background-color 180ms ease,
@@ -62,14 +69,14 @@ html.theme-dark body {
 }
 
 .sidebar-item:hover {
-  background: rgba(255, 255, 255, 0.26);
-  color: #292725;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8f6f0;
 }
 
 .sidebar-item.active {
-  background: #fff;
-  color: #292725;
-  box-shadow: 0 5px 16px rgba(87, 52, 45, 0.12);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  box-shadow: 0 5px 16px rgba(25, 39, 28, 0.14);
 }
 
 .sidebar-item.active::before {
@@ -86,20 +93,20 @@ html.theme-dark body {
 }
 
 .sidebar-item.active .sidebar-icon {
-  color: #fd8c4f;
+  color: var(--color-accent);
 }
 
 .sidebar-bottom {
-  border-color: rgba(41, 39, 37, 0.16);
+  border-color: rgba(236, 239, 226, 0.2);
 }
 
 .sidebar-logout {
-  color: rgba(41, 39, 37, 0.78);
+  color: rgba(248, 246, 240, 0.82);
 }
 
 .sidebar-logout:hover {
-  background: rgba(255, 255, 255, 0.36);
-  color: #292725;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8f6f0;
 }
 
 .dashboard-content {
@@ -112,7 +119,7 @@ html.theme-dark body {
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 30px;
   background: var(--daybreak-glass);
-  box-shadow: 0 20px 60px rgba(102, 62, 70, 0.1);
+  box-shadow: 0 20px 60px rgba(43, 61, 45, 0.12);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
@@ -159,7 +166,7 @@ html.theme-dark body {
   align-items: center;
   gap: 9px;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -202,7 +209,7 @@ html.theme-dark body {
 }
 
 .focus-mode-toggle input:focus-visible + .focus-mode-track {
-  outline: 3px solid rgba(253, 140, 79, 0.32);
+  outline: 3px solid rgba(98, 91, 85, 0.28);
   outline-offset: 3px;
 }
 
@@ -238,7 +245,7 @@ html.theme-dark body {
   height: 34px;
   flex: 0 0 34px;
   border-radius: 12px;
-  background: var(--color-peach, #f5d6c5);
+  background: var(--color-accent-soft);
   font-size: 13px;
   font-weight: 750;
 }
@@ -271,7 +278,7 @@ html.theme-dark body {
 .dashboard-main {
   width: min(100%, 1100px);
   max-width: 1100px;
-  padding: 30px clamp(18px, 3vw, 42px) 48px;
+  padding: 22px clamp(16px, 2.4vw, 34px) 32px;
 }
 
 .page-header h1,
@@ -288,7 +295,7 @@ html.theme-dark body {
 
 .page-eyebrow,
 .header-eyebrow {
-  color: #c45c31;
+  color: var(--color-accent);
   letter-spacing: 0.12em;
 }
 
@@ -307,6 +314,7 @@ html.theme-dark body {
 }
 
 .dashboard-panel,
+.stat-card,
 .assignment-card,
 .subject-card,
 .exam-card,
@@ -323,8 +331,10 @@ html.theme-dark body {
 .study-planner-summary-card {
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 8px 26px rgba(91, 61, 58, 0.06);
+  background: var(--daybreak-card-glass);
+  box-shadow: 0 8px 26px rgba(48, 63, 48, 0.07);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .daybreak-stat-card {
@@ -347,25 +357,25 @@ html.theme-dark body {
 }
 
 .daybreak-tone-lavender {
-  background: #dcd3f5;
+  background: #e9e8e1;
 }
 
 .daybreak-tone-peach {
-  background: #f5d6c5;
+  background: #efe6d7;
 }
 
 .daybreak-tone-sage {
-  background: #c9ddcf;
+  background: #e2e9df;
 }
 
 .daybreak-tone-blue {
-  background: #cbdcf0;
+  background: #e3e8e9;
 }
 
 .daybreak-stat-label,
 .daybreak-stat-detail {
   color: #56514d;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .daybreak-stat-value {
@@ -424,7 +434,7 @@ html.theme-dark body {
   max-width: 70px;
   overflow: hidden;
   color: var(--color-text-secondary);
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -477,12 +487,12 @@ html.theme-dark body {
 .daybreak-bar-label,
 .daybreak-bar-value {
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 13px;
   text-align: center;
 }
 
 .daybreak-bar-value {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .daybreak-empty-state {
@@ -527,7 +537,7 @@ html.theme-dark body {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 22px;
-  background: #a9a0c8;
+  background: linear-gradient(135deg, #dce5d8 0%, #ece7da 100%);
 }
 
 .dashboard-daybreak-scene {
@@ -621,7 +631,7 @@ html.theme-dark body {
 }
 
 .dashboard-daybreak-panel .progress-ring-value {
-  stroke: #5fcf80;
+  stroke: var(--daybreak-success);
 }
 
 .dashboard-daybreak-panel .progress-ring-copy {
@@ -634,7 +644,7 @@ html.theme-dark body {
 
 .dashboard-daybreak-panel .progress-ring-copy small {
   color: rgba(255, 255, 255, 0.88);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .dashboard-daybreak-summary {
@@ -667,9 +677,11 @@ html.theme-dark body {
   padding: 17px;
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--daybreak-card-glass);
   color: #292725;
-  box-shadow: 0 8px 22px rgba(34, 34, 58, 0.1);
+  box-shadow: 0 8px 22px rgba(44, 57, 43, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .dashboard-daybreak-details section + section {
@@ -679,8 +691,8 @@ html.theme-dark body {
 
 .daybreak-detail-label {
   margin: 0 0 7px;
-  color: #974d2e;
-  font-size: 10px;
+  color: var(--color-accent);
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -732,8 +744,8 @@ html.theme-dark body {
 }
 
 .dashboard-daybreak-plans li.daybreak-more-plans {
-  color: #974d2e;
-  font-size: 11px;
+  color: var(--color-accent);
+  font-size: 13px;
   font-weight: 750;
 }
 
@@ -755,7 +767,7 @@ html.theme-dark body {
 }
 
 .dashboard-marks-panel .panel-kicker {
-  color: #974d2e;
+  color: var(--color-accent);
 }
 
 .dashboard-marks-panel .panel-heading h2 {
@@ -813,7 +825,7 @@ html.theme-dark body {
 .subjects-page .subject-card:focus-within {
   z-index: 2;
   transform: translateY(-2px);
-  border-color: rgba(253, 140, 79, 0.4);
+  border-color: rgba(98, 91, 85, 0.35);
   box-shadow: 0 12px 30px rgba(91, 61, 58, 0.1);
 }
 
@@ -873,14 +885,14 @@ html.theme-dark body {
 
 .subject-actions-menu summary:hover,
 .subject-actions-menu[open] summary {
-  border-color: rgba(253, 140, 79, 0.5);
-  background: #fff0e8;
-  color: #8e4727;
+  border-color: rgba(98, 91, 85, 0.4);
+  background: #efeeeb;
+  color: #292725;
 }
 
 .subject-actions-menu summary:focus-visible,
 .subject-actions-menu-items button:focus-visible {
-  outline: 3px solid rgba(253, 140, 79, 0.45);
+  outline: 3px solid rgba(98, 91, 85, 0.35);
   outline-offset: 2px;
 }
 
@@ -952,7 +964,7 @@ html.theme-dark body {
   border-color: rgba(41, 39, 37, 0.08);
   background: #f8f5f0;
   color: #48433f;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .subject-card-footer {
@@ -977,12 +989,12 @@ html.theme-dark body {
   border: 1px solid rgba(41, 39, 37, 0.07);
   background: #f5f0e8;
   color: #514c48;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .subjects-page .subject-stats small {
   color: #514c48;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .subject-card-footer .progress-ring {
@@ -1000,7 +1012,7 @@ html.theme-dark body {
 
 .subject-card-footer .progress-ring-copy small {
   color: #514c48;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .subject-average-empty {
@@ -1023,7 +1035,7 @@ html.theme-dark body {
 }
 
 .subject-average-empty span {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .marks-page {
@@ -1077,12 +1089,31 @@ html.theme-dark body {
 
 .marks-page .marks-summary-card > span {
   color: #514c48;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .marks-page .marks-summary-card > strong {
   color: #292725;
   font-size: clamp(20px, 2.2vw, 27px);
+}
+
+.marks-page .marks-summary-card--primary {
+  border-color: rgba(91, 112, 82, 0.26);
+  background: rgba(227, 233, 220, 0.92);
+}
+
+.marks-page .marks-summary-card--primary > strong {
+  color: #405640;
+  font-size: clamp(25px, 2.6vw, 32px);
+}
+
+.marks-page .marks-summary-card--grade {
+  border-color: rgba(119, 111, 77, 0.18);
+  background: rgba(242, 239, 229, 0.9);
+}
+
+.marks-page .marks-summary-card--grade > strong {
+  color: #625e43;
 }
 
 .marks-page .marks-summary-card small {
@@ -1096,7 +1127,7 @@ html.theme-dark body {
 }
 
 .marks-page .marks-insights .marks-summary-card {
-  min-height: 120px;
+  min-height: 104px;
 }
 
 .marks-page .marks-section {
@@ -1104,6 +1135,125 @@ html.theme-dark body {
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.74);
+}
+
+.subjects-page .section-heading,
+.marks-page .marks-section .section-heading,
+.exams-page .exams-section .section-heading,
+.materials-page .section-heading,
+.settings-page .settings-section-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  backdrop-filter: blur(12px);
+}
+
+.assignments-page .assignments-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 0;
+  background: var(--color-bg);
+  backdrop-filter: blur(12px);
+}
+
+.assignments-page .assignment-group-title,
+.study-planner-page .assignment-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--color-bg);
+}
+
+.assignment-stat-grid > .daybreak-stat-card:first-child,
+.exam-stat-grid > .daybreak-stat-card:first-child,
+.study-planner-overview > .daybreak-stat-card:first-child {
+  border-color: rgba(91, 112, 82, 0.26);
+  background: rgba(227, 233, 220, 0.92);
+}
+
+.assignment-stat-grid > .daybreak-stat-card:first-child .daybreak-stat-value,
+.exam-stat-grid > .daybreak-stat-card:first-child .daybreak-stat-value,
+.study-planner-overview > .daybreak-stat-card:first-child .daybreak-stat-value {
+  color: #405640;
+}
+
+.materials-page .materials-summary-card:first-child,
+.analytics-page .analytics-summary-card:first-child {
+  border-color: rgba(91, 112, 82, 0.26);
+  background: rgba(227, 233, 220, 0.92);
+}
+
+.materials-page .materials-summary-card:first-child strong,
+.analytics-page .analytics-summary-card:first-child > strong {
+  color: #405640;
+}
+
+.study-session-manual-card {
+  padding: 18px 22px;
+}
+
+.study-session-manual-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.study-session-manual-summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-session-manual-heading .page-eyebrow {
+  margin-bottom: 5px;
+}
+
+.study-session-manual-heading h2 {
+  margin: 0;
+}
+
+.study-session-manual-heading > p:last-child {
+  margin: 5px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.study-session-manual-summary > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+}
+
+.study-session-manual-summary > span::before {
+  content: '+';
+  font-size: 21px;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+.study-session-manual-card[open] .study-session-manual-summary {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.study-session-manual-card[open] .study-session-manual-summary > span::before {
+  transform: rotate(45deg);
+}
+
+.study-session-manual-card .subject-form {
+  padding-top: 16px;
 }
 
 .marks-page .marks-table-wrap {
@@ -1167,7 +1317,7 @@ html.theme-dark body {
 
 .marks-trends-heading .page-eyebrow {
   margin-bottom: 5px;
-  color: #974d2e;
+  color: var(--color-accent);
 }
 
 .marks-trends-heading h2 {
@@ -1178,13 +1328,54 @@ html.theme-dark body {
   font-weight: 600;
 }
 
+.marks-trend-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.marks-trend-scope {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(41, 39, 37, 0.12);
+  border-radius: 999px;
+  background: rgba(246, 243, 236, 0.85);
+}
+
+.marks-trend-scope button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #514c48;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.marks-trend-scope button[aria-pressed='true'] {
+  background: #e1e8dc;
+  color: #344a37;
+}
+
+.marks-trend-scope button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .marks-trend-axis-labels {
   display: flex;
   min-width: 120px;
   justify-content: space-between;
   gap: 12px;
   color: #514c48;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .marks-page .marks-chart-card svg {
@@ -1220,7 +1411,7 @@ html.theme-dark body {
   align-items: center;
   gap: 7px;
   color: #393633;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1234,7 +1425,7 @@ html.theme-dark body {
 .marks-page .marks-chart-note {
   margin-top: 12px;
   color: #514c48;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1261,9 +1452,60 @@ html.theme-dark body {
 }
 
 .marks-page .marks-target-result {
-  border: 1px solid rgba(253, 140, 79, 0.2);
-  background: #fff0e8;
+  border: 1px solid rgba(98, 91, 85, 0.2);
+  background: #efeeeb;
   color: #393633;
+}
+
+.marks-page .marks-target-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.marks-page .marks-target-summary::-webkit-details-marker {
+  display: none;
+}
+
+.marks-page .marks-target-summary::after {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid rgba(41, 39, 37, 0.14);
+  border-radius: 50%;
+  color: #514c48;
+  content: '+';
+  font-size: 21px;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+.marks-page .marks-target-card[open] .marks-target-summary::after {
+  transform: rotate(45deg);
+}
+
+.marks-page .marks-target-summary h2 {
+  margin: 0;
+}
+
+.marks-page .marks-target-summary p {
+  margin: 5px 0 0;
+  color: #514c48;
+  font-size: 13px;
+}
+
+.marks-page .marks-target-content {
+  padding-top: 16px;
+}
+
+.marks-page .marks-target-card[open] .marks-target-summary {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 @media (max-width: 900px) {
@@ -1297,6 +1539,18 @@ html.theme-dark body {
   .marks-page .marks-chart-card,
   .marks-page .marks-target-card {
     padding: 16px;
+  }
+
+  .marks-page .marks-section .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .marks-page .marks-sort {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 0;
   }
 
   .marks-page .marks-table-wrap {
@@ -1340,7 +1594,7 @@ html.theme-dark body {
   .marks-page .marks-table td::before {
     content: attr(data-label);
     color: #6a625d;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 750;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1386,6 +1640,22 @@ html.theme-dark body {
     gap: 10px;
   }
 
+  .marks-trend-controls {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .marks-trend-axis-labels {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .marks-trend-scope button {
+    padding: 0 9px;
+  }
+
   .marks-page .marks-chart-card svg {
     height: 150px;
   }
@@ -1403,7 +1673,20 @@ html.theme-dark body {
   isolation: isolate;
   overflow: hidden;
   padding: 28px;
-  background: #27233d;
+  background: #e6e5df;
+}
+
+.focus-page::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    125deg,
+    rgba(247, 246, 239, 0.86),
+    rgba(231, 231, 222, 0.58)
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .focus-page-scene {
@@ -1411,58 +1694,60 @@ html.theme-dark body {
   inset: 0;
   z-index: -2;
   height: 100%;
+  filter: saturate(0.55);
 }
 
 .focus-page-overlay {
   position: relative;
   z-index: 1;
-  width: min(100%, 640px);
+  width: min(100%, 760px);
   justify-self: center;
   padding: clamp(22px, 4vw, 44px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 26px;
-  background: rgba(31, 31, 52, 0.62);
-  color: #fff;
-  box-shadow: 0 16px 55px rgba(15, 17, 35, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 24px;
+  background: rgba(249, 248, 243, 0.9);
+  color: #292725;
+  box-shadow: 0 18px 54px rgba(47, 49, 42, 0.13);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
 .focus-page-handwritten {
-  margin: 0 0 8px;
-  color: #ffdabd;
-  font-family: var(--font-handwritten);
-  font-size: 15px;
+  margin: 0 0 10px;
+  color: #687766;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
 }
 
 .focus-page h1 {
   margin: 0;
-  color: #fff;
-  font-size: clamp(42px, 7vw, 76px);
-  line-height: 0.98;
+  color: #2f3c32;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.02;
 }
 
 .focus-page-summary {
   margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.86);
+  color: #514c48;
   font-size: 14px;
   line-height: 1.5;
 }
 
 .focus-day-progress {
-  width: min(100%, 420px);
-  height: 5px;
-  margin: 9px 0 22px;
+  width: min(100%, 480px);
+  height: 6px;
+  margin: 10px 0 24px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(47, 60, 50, 0.14);
 }
 
 .focus-day-progress span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #5fcf80;
+  background: #839277;
   transition: width 400ms ease;
 }
 
@@ -1471,51 +1756,64 @@ html.theme-dark body {
   border: 0;
   background: transparent;
   box-shadow: none;
-  color: #fff;
+  color: #292725;
 }
 
 .focus-page .focus-panel h2,
 .focus-page .focus-panel .page-eyebrow,
 .focus-page .focus-panel label {
-  color: #fff;
+  color: #514c48;
 }
 
 .focus-page .focus-panel input,
 .focus-page .focus-panel select {
   min-height: 44px;
-  border-color: rgba(255, 255, 255, 0.44);
+  border-color: rgba(41, 39, 37, 0.16);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.92);
   color: #292725;
   font-size: 14px;
 }
 
 .focus-page .focus-start-form .form-field label {
-  color: #fff;
+  color: #514c48;
   font-size: 14px;
 }
 
 .focus-page .focus-start-form {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(145px, 0.8fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
   margin-top: 20px;
+}
+
+.focus-page .focus-start-form > .form-field:nth-child(3) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(120px, 0.55fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0 14px;
+}
+
+.focus-page .focus-start-form > .form-field:nth-child(3) > label {
+  grid-column: 1 / -1;
 }
 
 .focus-page .focus-length-presets {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 8px;
-  margin-top: 9px;
+  margin-top: 0;
 }
 
 .focus-page .focus-length-presets button {
   min-width: 62px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.52);
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid rgba(41, 39, 37, 0.15);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.66);
+  color: #514c48;
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -1527,34 +1825,35 @@ html.theme-dark body {
 }
 
 .focus-page .focus-length-presets button:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.3);
+  border-color: #aeb8a7;
+  background: #f1f3eb;
 }
 
 .focus-page .focus-length-presets button.is-selected {
-  border-color: #fff;
-  background: #fff;
-  color: #292725;
+  border-color: #3c503f;
+  background: #3c503f;
+  color: #fff;
 }
 
 .focus-page .focus-length-presets button:focus-visible {
-  outline: 3px solid rgba(255, 218, 189, 0.8);
+  outline: 3px solid rgba(104, 119, 102, 0.42);
   outline-offset: 2px;
 }
 
 .focus-page .focus-start {
   min-height: 46px;
+  grid-column: 1 / -1;
   justify-self: stretch;
-  border-color: #fff;
-  background: #fff;
-  color: #292725;
+  border-color: #354a38;
+  background: #354a38;
+  color: #fff;
   font-size: 15px;
 }
 
 .focus-page .focus-start:hover:not(:disabled) {
-  border-color: #ffe4d5;
-  background: #ffe4d5;
-  color: #292725;
+  border-color: #465e49;
+  background: #465e49;
+  color: #fff;
 }
 
 .focus-page .focus-panel-focus-page .focus-panel-header {
@@ -1562,7 +1861,7 @@ html.theme-dark body {
 }
 
 .focus-page .focus-panel-focus-page .focus-panel-header h2 {
-  color: #fff;
+  color: #2f3c32;
 }
 
 .focus-page .focus-clock-wrap {
@@ -1577,12 +1876,12 @@ html.theme-dark body {
   width: 34px;
   height: 34px;
   flex: 0 0 auto;
-  color: #ffe4d5;
+  color: #687766;
 }
 
 .focus-page .focus-clock-wrap .focus-clock {
   margin: 0;
-  color: #fff;
+  color: #2f3c32;
   font-size: clamp(72px, 12vw, 112px);
   line-height: 1;
 }
@@ -1596,10 +1895,10 @@ html.theme-dark body {
   min-width: 120px;
   min-height: 46px;
   padding: 0 22px;
-  border: 1px solid #fff;
+  border: 1px solid rgba(41, 39, 37, 0.16);
   border-radius: 999px;
-  background: #fff;
-  color: #292725;
+  background: rgba(255, 255, 255, 0.78);
+  color: #354a38;
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -1612,13 +1911,24 @@ html.theme-dark body {
 
 .focus-page .focus-page-actions button:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #ffe4d5;
-  background: #ffe4d5;
+  border-color: #aeb8a7;
+  background: #f1f3eb;
+}
+
+.focus-page .focus-page-actions .focus-page-end {
+  border-color: #354a38;
+  background: #354a38;
+  color: #fff;
+}
+
+.focus-page .focus-page-actions .focus-page-end:hover:not(:disabled) {
+  border-color: #465e49;
+  background: #465e49;
 }
 
 .focus-page .focus-page-actions button:focus-visible,
 .focus-text-toggle:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #71816d;
   outline-offset: 3px;
 }
 
@@ -1629,31 +1939,171 @@ html.theme-dark body {
 
 .focus-text-toggle {
   position: absolute;
-  right: 50%;
+  right: 24px;
   bottom: 20px;
   z-index: 3;
-  min-width: 64px;
+  min-width: 112px;
   min-height: 40px;
-  transform: translateX(50%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  padding: 0 14px;
+  border: 1px solid rgba(41, 39, 37, 0.18);
   border-radius: 999px;
-  background: rgba(41, 39, 37, 0.48);
-  color: #fff;
+  background: rgba(249, 248, 243, 0.82);
+  color: #354a38;
   cursor: pointer;
   font: inherit;
   font-size: 14px;
   font-weight: 650;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .focus-text-toggle:hover,
-.focus-text-toggle[aria-pressed="true"] {
-  background: rgba(41, 39, 37, 0.72);
+.focus-text-toggle[aria-expanded="false"] {
+  background: #f1f3eb;
 }
 
 .focus-page-text-only .focus-page-overlay {
   display: none;
+}
+
+html.theme-dark .focus-page {
+  background: #202a22;
+}
+
+html.theme-dark .focus-page::before {
+  background: linear-gradient(
+    125deg,
+    rgba(25, 35, 27, 0.82),
+    rgba(38, 48, 39, 0.72)
+  );
+}
+
+html.theme-dark .focus-page-overlay {
+  border-color: var(--color-border);
+  background: rgba(36, 48, 38, 0.9);
+  color: var(--color-text);
+}
+
+html.theme-dark .focus-page-handwritten,
+html.theme-dark .focus-page h1,
+html.theme-dark .focus-page .focus-panel h2,
+html.theme-dark .focus-page .focus-panel .page-eyebrow,
+html.theme-dark .focus-page .focus-panel label,
+html.theme-dark .focus-page .focus-panel-focus-page .focus-panel-header h2,
+html.theme-dark .focus-page .focus-hourglass,
+html.theme-dark .focus-page .focus-clock-wrap .focus-clock {
+  color: var(--color-text);
+}
+
+html.theme-dark .focus-page-summary {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark .focus-day-progress {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html.theme-dark .focus-day-progress span {
+  background: var(--color-accent);
+}
+
+html.theme-dark .focus-page .focus-panel input,
+html.theme-dark .focus-page .focus-panel select {
+  border-color: var(--color-border-strong);
+  background: rgba(43, 54, 45, 0.94);
+  color: var(--color-text);
+}
+
+html.theme-dark .focus-page .focus-length-presets button,
+html.theme-dark .focus-page .focus-page-actions button {
+  border-color: var(--color-border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text);
+}
+
+html.theme-dark .focus-page .focus-length-presets button.is-selected,
+html.theme-dark .focus-page .focus-start,
+html.theme-dark .focus-page .focus-page-actions .focus-page-end {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+html.theme-dark .focus-text-toggle {
+  border-color: var(--color-border-strong);
+  background: rgba(43, 54, 45, 0.9);
+  color: var(--color-text);
+}
+
+html.theme-dark .focus-page .focus-page-actions button:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html.theme-dark
+  .focus-page
+  .focus-page-actions
+  .focus-page-end:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+html.theme-dark .study-planner-page .study-session-manual-card {
+  border-color: var(--color-border);
+  background: var(--daybreak-card-glass);
+}
+
+html.theme-dark .study-session-manual-heading h2 {
+  color: var(--color-text);
+}
+
+html.theme-dark .study-session-manual-heading > p:last-child {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark .study-planner-page .study-session-manual-card label {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark
+  .study-planner-page
+  .study-session-manual-card
+  input:not([type='checkbox']),
+html.theme-dark .study-planner-page .study-session-manual-card select,
+html.theme-dark .study-planner-page .study-session-manual-card textarea {
+  border-color: var(--color-border-strong);
+  background: rgba(43, 54, 45, 0.94);
+  color: var(--color-text);
+}
+
+html.theme-dark .assignment-stat-grid > .daybreak-stat-card:first-child,
+html.theme-dark .exam-stat-grid > .daybreak-stat-card:first-child,
+html.theme-dark .study-planner-overview > .daybreak-stat-card:first-child,
+html.theme-dark .materials-page .materials-summary-card:first-child,
+html.theme-dark .analytics-page .analytics-summary-card:first-child {
+  border-color: rgba(176, 189, 158, 0.28);
+  background: rgba(176, 189, 158, 0.13);
+}
+
+html.theme-dark
+  .assignment-stat-grid
+  > .daybreak-stat-card:first-child
+  .daybreak-stat-value,
+html.theme-dark
+  .exam-stat-grid
+  > .daybreak-stat-card:first-child
+  .daybreak-stat-value,
+html.theme-dark
+  .study-planner-overview
+  > .daybreak-stat-card:first-child
+  .daybreak-stat-value,
+html.theme-dark .materials-page .materials-summary-card:first-child strong,
+html.theme-dark .analytics-page .analytics-summary-card:first-child > strong {
+  color: #d7e1ce;
+}
+
+html.theme-dark .assignments-page .assignments-toolbar {
+  background: var(--color-bg);
 }
 
 .mobile-tabbar {
@@ -1661,26 +2111,73 @@ html.theme-dark body {
 }
 
 html.theme-dark .dashboard-content {
-  border-color: rgba(238, 224, 255, 0.2);
+  border-color: rgba(218, 228, 209, 0.18);
 }
 
-html.theme-dark .dashboard-panel,
-html.theme-dark .assignment-card,
-html.theme-dark .subject-card,
-html.theme-dark .exam-card,
-html.theme-dark .material-card,
-html.theme-dark .study-plan-card,
-html.theme-dark .analytics-panel,
-html.theme-dark .settings-card,
-html.theme-dark .settings-preferences-card,
-html.theme-dark .subject-form-card,
-html.theme-dark .assignment-summary-card,
-html.theme-dark .exam-summary-card,
-html.theme-dark .marks-summary-card,
-html.theme-dark .materials-summary-card,
-html.theme-dark .study-planner-summary-card {
-  border-color: rgba(238, 224, 255, 0.18);
-  background: rgba(40, 39, 67, 0.84);
+html.theme-dark .dashboard-daybreak-panel {
+  background: linear-gradient(135deg, #35463a 0%, #3c493b 100%);
+}
+
+html.theme-dark .dashboard-daybreak-details {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html.theme-dark .dashboard-daybreak-details section + section {
+  border-top-color: var(--color-border);
+}
+
+html.theme-dark .dashboard-daybreak-exam strong,
+html.theme-dark .dashboard-daybreak-plans li,
+html.theme-dark .dashboard-marks-panel .panel-heading h2,
+html.theme-dark .dashboard-marks-panel .snapshot-row strong,
+html.theme-dark .dashboard-marks-panel .performance-score,
+html.theme-dark .dashboard-marks-panel .performance-gpa strong,
+html.theme-dark .dashboard-main .stat-card strong {
+  color: var(--color-text);
+}
+
+html.theme-dark .dashboard-daybreak-exam span,
+html.theme-dark .daybreak-detail-muted,
+html.theme-dark .dashboard-daybreak-plans li small,
+html.theme-dark .dashboard-marks-panel .snapshot-row span,
+html.theme-dark .dashboard-marks-panel .performance-score small,
+html.theme-dark .dashboard-marks-panel .performance-gpa,
+html.theme-dark .dashboard-marks-panel .performance-gpa small,
+html.theme-dark .dashboard-main .stat-top,
+html.theme-dark .dashboard-main .stat-card small {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark .dashboard-main .stat-card {
+  border-color: var(--color-border);
+  background: var(--daybreak-card-glass);
+}
+
+html.theme-dark .dashboard-daybreak-content .dark-action {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+html.theme-dark .dashboard-content .dashboard-panel,
+html.theme-dark .dashboard-content .stat-card,
+html.theme-dark .dashboard-content .assignment-card,
+html.theme-dark .dashboard-content .subject-card,
+html.theme-dark .dashboard-content .exam-card,
+html.theme-dark .dashboard-content .material-card,
+html.theme-dark .dashboard-content .study-plan-card,
+html.theme-dark .dashboard-content .analytics-panel,
+html.theme-dark .dashboard-content .settings-card,
+html.theme-dark .dashboard-content .settings-preferences-card,
+html.theme-dark .dashboard-content .subject-form-card,
+html.theme-dark .dashboard-content .assignment-summary-card,
+html.theme-dark .dashboard-content .exam-summary-card,
+html.theme-dark .dashboard-content .marks-summary-card,
+html.theme-dark .dashboard-content .materials-summary-card,
+html.theme-dark .dashboard-content .study-planner-summary-card {
+  border-color: var(--color-border);
+  background: var(--daybreak-card-glass);
 }
 
 html.theme-dark .marks-page .marks-subject-select,
@@ -1689,9 +2186,9 @@ html.theme-dark .marks-page .marks-table-wrap,
 html.theme-dark .marks-page .marks-chart-card,
 html.theme-dark .marks-page .marks-target-card,
 html.theme-dark .marks-page .marks-table tbody tr {
-  border-color: rgba(238, 224, 255, 0.18);
-  background: rgba(40, 39, 67, 0.86);
-  color: #f8f2f1;
+  border-color: var(--color-border);
+  background: var(--daybreak-card-glass);
+  color: var(--color-text);
 }
 
 html.theme-dark .marks-page .marks-summary-card > span,
@@ -1704,7 +2201,7 @@ html.theme-dark .marks-page .marks-trend-axis-labels,
 html.theme-dark .marks-page .marks-sort label,
 html.theme-dark .marks-page .marks-chart-empty span,
 html.theme-dark .marks-page .marks-chart-error {
-  color: #ded8e5;
+  color: var(--color-text-secondary);
 }
 
 html.theme-dark .marks-page .marks-summary-card > strong,
@@ -1713,15 +2210,56 @@ html.theme-dark .marks-page .marks-trends-heading h2,
 html.theme-dark .marks-page .marks-chart-empty p,
 html.theme-dark .marks-page .marks-table td strong,
 html.theme-dark .marks-page .marks-subject-legend span {
-  color: #f8f2f1;
+  color: var(--color-text);
+}
+
+html.theme-dark .marks-page .marks-summary-card--primary {
+  border-color: rgba(176, 189, 158, 0.28);
+  background: rgba(176, 189, 158, 0.13);
+}
+
+html.theme-dark .marks-page .marks-summary-card--primary > strong {
+  color: #d7e1ce;
+}
+
+html.theme-dark .marks-page .marks-summary-card--grade {
+  border-color: rgba(207, 196, 158, 0.2);
+  background: rgba(207, 196, 158, 0.08);
+}
+
+html.theme-dark .marks-page .marks-summary-card--grade > strong {
+  color: #e0d9bd;
+}
+
+html.theme-dark .marks-page .marks-target-summary p,
+html.theme-dark .marks-page .marks-target-summary::after {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark .marks-page .marks-target-summary::after {
+  border-color: var(--color-border-strong);
+}
+
+html.theme-dark .marks-page .marks-trend-scope {
+  border-color: var(--color-border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html.theme-dark .marks-page .marks-trend-scope button {
+  color: var(--color-text-secondary);
+}
+
+html.theme-dark .marks-page .marks-trend-scope button[aria-pressed='true'] {
+  background: rgba(176, 189, 158, 0.2);
+  color: var(--color-text);
 }
 
 html.theme-dark .marks-page .marks-subject-select select,
 html.theme-dark .marks-page .marks-sort select,
 html.theme-dark .marks-page .marks-target-card input {
-  border-color: rgba(237, 223, 255, 0.28);
-  background: #282743;
-  color: #f8f2f1;
+  border-color: var(--color-border-strong);
+  background: rgba(43, 54, 45, 0.94);
+  color: var(--color-text);
 }
 
 html.theme-dark .marks-page .marks-table thead {
@@ -1741,13 +2279,20 @@ html.theme-dark .marks-page .marks-chart-guide {
 }
 
 html.theme-dark .marks-page .marks-chart-dot {
-  fill: #282743;
+  fill: #2b362d;
 }
 
 html.theme-dark .marks-page .marks-target-result {
-  border-color: rgba(255, 173, 121, 0.28);
-  background: rgba(255, 173, 121, 0.12);
-  color: #f8f2f1;
+  border-color: rgba(176, 189, 158, 0.28);
+  background: rgba(176, 189, 158, 0.12);
+  color: var(--color-text);
+}
+
+html.theme-dark .workspace-icon-button,
+html.theme-dark .theme-toggle {
+  border-color: var(--color-border);
+  background: rgba(49, 60, 50, 0.82);
+  color: var(--color-text);
 }
 
 @media (max-width: 900px) {
@@ -1857,7 +2402,7 @@ html.theme-dark .marks-page .marks-target-result {
     color: var(--color-text-secondary);
     cursor: pointer;
     font: inherit;
-    font-size: 9px;
+    font-size: 13px;
   }
 
   .mobile-tabbar button.active {
@@ -1886,13 +2431,14 @@ html.theme-dark .marks-page .marks-target-result {
 
   .page-main,
   .dashboard-main {
-    padding: 24px 16px calc(92px + env(safe-area-inset-bottom));
+    padding: 18px 14px calc(76px + env(safe-area-inset-bottom));
   }
 
   .page-header {
     align-items: flex-start;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .page-header .page-primary-button {
@@ -1907,6 +2453,14 @@ html.theme-dark .marks-page .marks-target-result {
 
   .focus-page .focus-start-form {
     grid-template-columns: 1fr;
+  }
+
+  .focus-page .focus-start-form > .form-field:nth-child(3) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .focus-page .focus-length-presets {
+    margin-top: 9px;
   }
 
   .focus-text-toggle {
@@ -1926,7 +2480,7 @@ html.theme-dark .marks-page .marks-target-result {
 
 @media (max-width: 420px) {
   .workspace-breadcrumb {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .workspace-topbar {
@@ -1946,7 +2500,7 @@ html.theme-dark .marks-page .marks-target-result {
 
   .page-main,
   .dashboard-main {
-    padding-inline: 13px;
+    padding-inline: 12px;
   }
 
   .dashboard-daybreak-panel {
@@ -1974,11 +2528,11 @@ html.theme-dark .marks-page .marks-target-result {
   }
 
   .dashboard-main .stat-top {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .dashboard-main .stat-card small {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .focus-page {
@@ -2016,4 +2570,77 @@ html.theme-dark .marks-page .marks-target-result {
   .daybreak-bar-fill {
     transition: none !important;
   }
+}
+
+.dashboard-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dashboard-content {
+  display: flex;
+  height: calc(100dvh - 36px);
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard-content > main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dashboard-content > .page-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard-content > .page-main > .page-header {
+  flex: 0 0 auto;
+}
+
+.dashboard-content > .page-main > .page-main-scroll {
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.dashboard-content > .focus-page {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.focus-page .focus-page-overlay {
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 760px) {
+  .dashboard-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-content {
+    height: calc(100dvh - 70px - env(safe-area-inset-bottom));
+    min-height: 0;
+  }
+}
+
+.dashboard-content small {
+  font-size: 13px;
+}
+
+.dashboard-content > .dashboard-main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }

@@ -343,6 +343,7 @@ function ExamsPage() {
         </button>
       </header>
 
+      <div className="page-main-scroll">
       {error && <div className="page-error">{error}</div>}
 
       {showForm && (
@@ -492,9 +493,6 @@ function ExamsPage() {
                 <span className="exam-featured-kicker">NEXT EXAM</span>
                 <span
                   className="exam-subject-badge"
-                  style={{
-                    backgroundColor: `hsl(${getSubjectHue(getSubjectName(featuredExam.subject_id))} 55% 88%)`,
-                  }}
                 >
                   {getSubjectName(featuredExam.subject_id)}
                 </span>
@@ -634,9 +632,6 @@ function ExamsPage() {
                       </div>
                       <span
                         className="exam-subject-badge"
-                        style={{
-                          backgroundColor: `hsl(${subjectHue} 55% 88%)`,
-                        }}
                       >
                         {getSubjectName(exam.subject_id)}
                       </span>
@@ -671,9 +666,6 @@ function ExamsPage() {
 
               <div className="past-exams-list">
                 {pastExams.map((exam) => {
-                  const subjectHue = getSubjectHue(
-                    getSubjectName(exam.subject_id)
-                  )
                   const daysAgo = Math.abs(getDaysUntilExam(exam.exam_date))
 
                   return (
@@ -688,9 +680,6 @@ function ExamsPage() {
                         <h3>{exam.title}</h3>
                         <span
                           className="exam-subject-badge"
-                          style={{
-                            backgroundColor: `hsl(${subjectHue} 55% 88%)`,
-                          }}
                         >
                           {getSubjectName(exam.subject_id)}
                         </span>
@@ -707,6 +696,7 @@ function ExamsPage() {
           )}
         </>
       )}
+      </div>
     </main>
   )
 }

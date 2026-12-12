@@ -26,6 +26,7 @@ import {
   type RangeDays,
 } from '../lib/analytics'
 import '../settingsAnalytics.css'
+import './AnalyticsPage.css'
 
 const RANGES: RangeDays[] = [7, 30, 90]
 
@@ -256,9 +257,11 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <main className="page-main analytics-page">
+        <div className="page-main-scroll">
         <div className="analytics-state-card">
           <span className="state-spinner" aria-hidden="true" />
           <p>Preparing your analytics...</p>
+        </div>
         </div>
       </main>
     )
@@ -275,6 +278,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
+        <div className="page-main-scroll">
         <div className="analytics-state-card analytics-error">
           <h2>Analytics could not load</h2>
           <p>{loadError}</p>
@@ -285,6 +289,7 @@ export default function AnalyticsPage() {
           >
             Try again
           </button>
+        </div>
         </div>
       </main>
     )
@@ -302,6 +307,7 @@ export default function AnalyticsPage() {
         </div>
       </header>
 
+      <div className="page-main-scroll">
       {loadError && (
         <div className="page-error analytics-banner">
           <span>Some information could not be loaded: {loadError}</span>
@@ -724,6 +730,7 @@ export default function AnalyticsPage() {
             : 'No upcoming exams scheduled.'}
         </p>
       </section>
+      </div>
     </main>
   )
 }

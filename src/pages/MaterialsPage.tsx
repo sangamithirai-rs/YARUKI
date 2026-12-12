@@ -785,6 +785,7 @@ export default function MaterialsPage() {
         </div>
       </header>
 
+      <div className="page-main-scroll">
       <section className="materials-overview materials-overview-3">
         <article className="materials-summary-card">
           <span className="materials-summary-label">Saved materials</span>
@@ -1542,6 +1543,7 @@ export default function MaterialsPage() {
           }}
         />
       )}
+      </div>
     </main>
   )
 }

@@ -69,6 +69,14 @@ function DashboardLayout({
     }
 
     window.scrollTo({ top: 0 })
+    contentRef.current
+      ?.querySelectorAll<HTMLElement>(
+        '.page-main-scroll, .dashboard-main, .focus-page-overlay'
+      )
+      .forEach((element) => {
+        element.scrollTop = 0
+        element.scrollLeft = 0
+      })
     contentRef.current?.focus({ preventScroll: true })
   }, [activeItem])
 

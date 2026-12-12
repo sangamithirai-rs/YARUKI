@@ -6,30 +6,31 @@
   color-scheme: light;
 
   /* COLORS */
-  --color-bg: #ffd3bd;
-  --color-surface: rgba(255, 255, 255, 0.9);
-  --color-surface-muted: rgba(255, 255, 255, 0.68);
-  --daybreak-glass: rgba(255, 255, 255, 0.55);
-  --daybreak-coral: #fd8c4f;
-  --daybreak-pink: #ffb3c6;
-  --daybreak-peach: #ffd3bd;
-  --daybreak-success: #5fcf80;
-  --daybreak-indigo: #22213f;
+  --color-bg: #f2f0e9;
+  --color-surface: rgba(255, 253, 248, 0.92);
+  --color-surface-muted: rgba(249, 247, 240, 0.82);
+  --daybreak-glass: rgba(248, 246, 239, 0.78);
+  --daybreak-card-glass: rgba(255, 253, 248, 0.76);
+  --daybreak-coral: #718068;
+  --daybreak-pink: #e8e8de;
+  --daybreak-peach: #efe6d7;
+  --daybreak-success: #667d63;
+  --daybreak-indigo: #34443a;
 
-  --color-text: #292725;
-  --color-text-secondary: #5f5a56;
-  --color-text-muted: #817973;
+  --color-text: #2e322d;
+  --color-text-secondary: #5f6259;
+  --color-text-muted: #818276;
 
-  --color-accent: #fd8c4f;
-  --color-accent-hover: #e9713a;
-  --color-accent-soft: #ffe4d5;
+  --color-accent: #6a775f;
+  --color-accent-hover: #4d5b46;
+  --color-accent-soft: #e7ebdf;
 
-  --color-border: #e6e1d8;
-  --color-border-strong: #d8d1c6;
+  --color-border: #e2dfd4;
+  --color-border-strong: #d3cfc2;
 
-  --color-success: #347044;
-  --color-success-bg: #edf7ef;
-  --color-success-border: #d4ead8;
+  --color-success: #567552;
+  --color-success-bg: #edf2e8;
+  --color-success-border: #d7e1d0;
 
   --color-error: #9b3333;
   --color-error-bg: #fcecec;
@@ -62,7 +63,7 @@
      ------------------------------------------------------- */
 
   --focus-ring:
-    0 0 0 3px rgba(154, 128, 100, 0.18);
+    0 0 0 3px rgba(106, 119, 95, 0.2);
 
   --focus-ring-dark:
     0 0 0 3px rgba(23, 23, 23, 0.14);
@@ -111,41 +112,47 @@
      and autofill in dark too */
   color-scheme: dark;
 
-  --color-bg: #17172f;
-  --color-surface: rgba(40, 39, 67, 0.92);
-  --color-surface-muted: rgba(55, 53, 83, 0.74);
-  --daybreak-glass: rgba(40, 39, 67, 0.72);
+  --color-bg: #1e231f;
+  --color-surface: rgba(43, 50, 43, 0.94);
+  --color-surface-muted: rgba(56, 64, 54, 0.82);
+  --daybreak-glass: rgba(38, 48, 40, 0.78);
+  --daybreak-card-glass: rgba(46, 57, 47, 0.82);
+  --daybreak-coral: #a4b092;
+  --daybreak-pink: #353e35;
+  --daybreak-peach: #3b4136;
+  --daybreak-success: #92a887;
+  --daybreak-indigo: #1e231f;
 
-  --color-text: #f8f2f1;
-  --color-text-secondary: #ded8e5;
-  --color-text-muted: #b7aec4;
+  --color-text: #f3f2eb;
+  --color-text-secondary: #d5d9ce;
+  --color-text-muted: #aab0a3;
 
-  --color-accent: #ffad79;
-  --color-accent-hover: #ffc09a;
-  --color-accent-soft: #403553;
+  --color-accent: #b0bd9e;
+  --color-accent-hover: #c7d2b7;
+  --color-accent-soft: #384137;
 
-  --color-border: rgba(237, 223, 255, 0.16);
-  --color-border-strong: rgba(237, 223, 255, 0.28);
+  --color-border: rgba(218, 228, 209, 0.16);
+  --color-border-strong: rgba(218, 228, 209, 0.28);
 
-  --color-success: #7fc890;
-  --color-success-bg: #17291d;
-  --color-success-border: #2c4d36;
+  --color-success: #a0b893;
+  --color-success-bg: #233026;
+  --color-success-border: #405342;
 
   --color-error: #f2918c;
   --color-error-bg: #2d1817;
   --color-error-border: #5c2d2b;
 
   /* Used for "due soon" style badges (amber) */
-  --color-warning: #e8bb6a;
-  --color-warning-bg: rgba(214, 160, 60, 0.16);
-  --color-warning-border: rgba(214, 160, 60, 0.35);
+  --color-warning: #d3bd85;
+  --color-warning-bg: rgba(176, 151, 92, 0.16);
+  --color-warning-border: rgba(176, 151, 92, 0.32);
 
   /* Shadows need to be darker to show up on a dark page */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.6);
 
-  --focus-ring: 0 0 0 3px rgba(255, 173, 121, 0.48);
+  --focus-ring: 0 0 0 3px rgba(176, 189, 158, 0.4);
   --focus-ring-dark: 0 0 0 3px rgba(243, 238, 230, 0.35);
 }
 
@@ -268,7 +275,7 @@ body,
 
 html {
   min-height: 100%;
-  background: linear-gradient(125deg, #ffd3bd 0%, #ffb3c6 100%) fixed;
+  background: var(--color-bg);
 }
 
 body {

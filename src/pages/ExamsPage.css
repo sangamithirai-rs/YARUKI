@@ -3,7 +3,7 @@
 }
 
 .exams-page .page-eyebrow {
-  color: #733719;
+  color: var(--color-accent);
   font-size: 13px;
   letter-spacing: 0.1em;
 }
@@ -98,6 +98,7 @@
   padding: 5px 11px;
   border: 1px solid rgba(41, 39, 37, 0.12);
   border-radius: 999px;
+  background-color: #f2f1ef;
   color: #292725;
   font-size: 13px;
   font-weight: 650;
@@ -154,8 +155,9 @@
 .exam-stat-grid .daybreak-stat-card {
   min-height: 118px;
   padding: 17px;
-  border-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(41, 39, 37, 0.12);
   border-radius: 18px;
+  background: #fff;
   box-shadow: 0 6px 18px rgba(79, 53, 56, 0.06);
 }
 
@@ -392,6 +394,7 @@
 .exams-page .past-exam-date {
   color: #514c48;
   font-size: 14px;
+  font-weight: 650;
   line-height: 1.4;
 }
 
@@ -405,7 +408,8 @@
 
 .exams-page .past-exam-details h3 {
   color: #292725;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.4;
 }
 

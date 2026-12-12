@@ -27,7 +27,6 @@ import Header from '../components/Header'
 import { usePreferences } from '../lib/preferences'
 import { computeGpa, formatGpa, resolveScale, scaleMaxPoints } from '../lib/grading'
 import { getDayProgress } from '../lib/dayProgress'
-import DaybreakScene from '../components/DaybreakScene'
 import ProgressRing from '../components/ProgressRing'
 import AppIcon from '../components/AppIcon'
 import '../grading.css'
@@ -170,39 +169,6 @@ function summarize(data: DashboardData) {
   const overallPercentage =
     overall.maximum > 0 ? (overall.obtained / overall.maximum) * 100 : null
 
-  const checklist = [
-    {
-      label: 'Add your subjects',
-      detail: 'List the subjects you study this semester.',
-      done: subjects.length > 0,
-      page: 'Subjects',
-    },
-    {
-      label: 'Record some marks',
-      detail: 'Track assessment results to see your average.',
-      done: marks.length > 0,
-      page: 'Marks',
-    },
-    {
-      label: 'Schedule an exam',
-      detail: 'Add an exam date so you can count down to it.',
-      done: exams.length > 0,
-      page: 'Exams',
-    },
-    {
-      label: 'Add an assignment',
-      detail: 'Keep deadlines in one place.',
-      done: assignments.length > 0,
-      page: 'Assignments',
-    },
-    {
-      label: 'Plan a study session',
-      detail: 'Block out time to study and log your progress.',
-      done: sessions.length > 0 || plans.length > 0,
-      page: 'Study Planner',
-    },
-  ]
-
   return {
     subjectCount: subjects.length,
     upcomingExams,
@@ -215,7 +181,6 @@ function summarize(data: DashboardData) {
     deadlines,
     subjectScores,
     overallPercentage,
-    checklist,
   }
 }
 
@@ -332,7 +297,6 @@ function DashboardPage() {
     data.assignments,
     preferences.weeklyGoalMinutes
   )
-  const setupComplete = summary.checklist.every((step) => step.done)
   const dash = '—'
   const todayKey = dateKeyFromToday()
 
@@ -478,10 +442,6 @@ function DashboardPage() {
         {/* TODAY + PERFORMANCE */}
         <section className="dashboard-grid">
           <div className="dashboard-daybreak-panel">
-            <DaybreakScene
-              progress={dayProgress.progress}
-              className="dashboard-daybreak-scene"
-            />
             <div className="dashboard-daybreak-content">
               <div className="dashboard-daybreak-copy">
                 <div className="dashboard-daybreak-heading">
@@ -643,41 +603,6 @@ function DashboardPage() {
           )}
         </section>
 
-        {/* SET-UP CHECKLIST (hidden once everything is done) */}
-        {!loading && !setupComplete && (
-          <section className="dashboard-panel progress-panel setup-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="panel-kicker">GETTING STARTED</p>
-                <h2>Set up your workspace</h2>
-              </div>
-            </div>
-
-            <div className="journey">
-              <div className="journey-line" />
-
-              {summary.checklist.map((step, index) => (
-                <button
-                  type="button"
-                  key={step.label}
-                  className={`journey-step journey-step-link ${
-                    step.done ? 'active' : ''
-                  }`}
-                  onClick={() => setActiveItem(step.page)}
-                >
-                  <span>
-                    {step.done ? '✓' : String(index + 1).padStart(2, '0')}
-                  </span>
-
-                  <div>
-                    <strong>{step.label}</strong>
-                    <small>{step.detail}</small>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
       </main>
     </DashboardLayout>
   )

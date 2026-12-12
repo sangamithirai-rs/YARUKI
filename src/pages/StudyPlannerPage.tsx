@@ -15,6 +15,8 @@ import {
 } from '../services/SessionService'
 import { getSubjects } from '../services/subjectService'
 import FocusTimerPanel from '../components/FocusTimerPanel'
+import StatCard from '../components/StatCard'
+import WeeklyBarChart from '../components/WeeklyBarChart'
 import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import {
@@ -26,6 +28,7 @@ import {
   toDateKey,
 } from '../lib/dates'
 import { confirmDialog } from '../lib/confirm'
+import './StudyPlannerPage.css'
 
 const MAX_TITLE_LENGTH = 120
 const MAX_DESCRIPTION_LENGTH = 1000
@@ -99,6 +102,7 @@ export default function StudyPlannerPage() {
   const [togglingSessionId, setTogglingSessionId] =
     useState<string | null>(null)
   const [sessionError, setSessionError] = useState('')
+  const [manualSessionOpen, setManualSessionOpen] = useState(false)
   const [showAllEarlier, setShowAllEarlier] = useState(false)
 
   useEffect(() => {
@@ -174,6 +178,23 @@ export default function StudyPlannerPage() {
     )
     .reduce((total, session) => total + (session.duration_minutes ?? 0), 0)
 
+  const weeklyStudyData = Array.from({ length: 7 }, (_, index) => {
+    const date = dateKeyFromToday(index - 6)
+    const value = completedSessions
+      .filter((session) => sessionDay(session) === date)
+      .reduce(
+        (total, session) => total + (session.duration_minutes ?? 0),
+        0
+      )
+
+    return {
+      label: parseDay(date).toLocaleDateString(undefined, {
+        weekday: 'short',
+      }),
+      value,
+    }
+  })
+
   const todaySessions = sessions
     .filter((session) => sessionDay(session) === today)
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -211,6 +232,7 @@ export default function StudyPlannerPage() {
     setSessionForm(emptySessionForm())
     setEditingSessionId(null)
     setSessionError('')
+    setManualSessionOpen(false)
   }
 
   function handleEditSession(session: StudySession) {
@@ -226,8 +248,11 @@ export default function StudyPlannerPage() {
       completed: session.completed,
     })
     setSessionError('')
+    setManualSessionOpen(true)
     setTab('sessions')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document
+      .querySelector('.study-planner-page .page-main-scroll')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function handleSessionSubmit(event: FormEvent<HTMLFormElement>) {
@@ -358,8 +383,11 @@ export default function StudyPlannerPage() {
     })
     setEditingSessionId(null)
     setSessionError('')
+    setManualSessionOpen(true)
     setTab('sessions')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document
+      .querySelector('.study-planner-page .page-main-scroll')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // ---- plans -------------------------------------------------------------
@@ -379,7 +407,9 @@ export default function StudyPlannerPage() {
     })
     setPlanError('')
     setTab('plans')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document
+      .querySelector('.study-planner-page .page-main-scroll')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function handlePlanSubmit(event: FormEvent<HTMLFormElement>) {
@@ -633,45 +663,72 @@ export default function StudyPlannerPage() {
         </div>
       </header>
 
+      <div className="page-main-scroll">
       {loadError && <div className="page-error">{loadError}</div>}
 
-      <section className="study-planner-overview study-planner-overview-4">
-        <article className="study-planner-summary-card">
-          <span className="study-planner-summary-label">
-            Studied this week
-          </span>
-          <strong>{loading ? '—' : formatDuration(weekMinutes)}</strong>
-          <span className="study-planner-summary-note">
-            Completed sessions, last 7 days
-          </span>
-        </article>
+      <div className="study-planner-insights">
+        <section className="study-planner-overview study-planner-overview-4">
+          <StatCard
+            label="Studied this week"
+            value={loading ? '—' : formatDuration(weekMinutes)}
+            detail="Completed sessions, last 7 days"
+            tone="lavender"
+          />
+          <StatCard
+            label="Today"
+            value={loading ? '—' : `${todayDone}/${todaySessions.length}`}
+            detail="Sessions completed today"
+            tone="peach"
+          />
+          <StatCard
+            label="Upcoming plans"
+            value={loading ? '—' : upcomingPlans.length}
+            detail="Plans for today and later"
+            tone="sage"
+          />
+          <StatCard
+            label="Total studied"
+            value={loading ? '—' : formatDuration(totalMinutes)}
+            detail="All completed sessions"
+            tone="blue"
+          />
+        </section>
 
-        <article className="study-planner-summary-card">
-          <span className="study-planner-summary-label">Today</span>
-          <strong>
-            {loading ? '—' : `${todayDone}/${todaySessions.length}`}
-          </strong>
-          <span className="study-planner-summary-note">
-            Sessions completed today
-          </span>
-        </article>
-
-        <article className="study-planner-summary-card">
-          <span className="study-planner-summary-label">Upcoming plans</span>
-          <strong>{loading ? '—' : upcomingPlans.length}</strong>
-          <span className="study-planner-summary-note">
-            Plans for today and later
-          </span>
-        </article>
-
-        <article className="study-planner-summary-card">
-          <span className="study-planner-summary-label">Total studied</span>
-          <strong>{loading ? '—' : formatDuration(totalMinutes)}</strong>
-          <span className="study-planner-summary-note">
-            All completed sessions
-          </span>
-        </article>
-      </section>
+        <section className="study-week-chart" aria-labelledby="study-week-title">
+          <div className="study-week-chart-heading">
+            <div>
+              <p className="page-eyebrow">LAST 7 DAYS</p>
+              <h2 id="study-week-title">Your study rhythm</h2>
+            </div>
+            <p>
+              {loading
+                ? 'Loading study time…'
+                : `${formatDuration(weekMinutes)} studied`}
+            </p>
+          </div>
+          {loading ? (
+            <div
+              className="study-week-chart-skeleton"
+              role="status"
+              aria-label="Loading weekly study data"
+            >
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          ) : (
+            <WeeklyBarChart
+              data={weeklyStudyData}
+              label="Study minutes per day over the last seven days"
+              unit="m"
+            />
+          )}
+        </section>
+      </div>
 
       <div className="study-tabs" role="tablist" aria-label="Study planner">
         <button
@@ -697,182 +754,197 @@ export default function StudyPlannerPage() {
 
       {tab === 'sessions' ? (
         <>
-          <FocusTimerPanel
-            subjects={subjects}
-            onSaved={(created) =>
-              setSessions((current) => [...current, created])
-            }
-          />
+          <div className="study-planner-workbench">
+            <FocusTimerPanel
+              subjects={subjects}
+              onSaved={(created) =>
+                setSessions((current) => [...current, created])
+              }
+            />
 
-          <section className="subject-form-card study-planner-form-card">
-            <div className="subject-form-header">
-              <div>
-                <p className="page-eyebrow">
-                  {editingSessionId ? 'UPDATE SESSION' : 'LOG YOUR STUDY TIME'}
-                </p>
-                <h2>
-                  {editingSessionId
-                    ? 'Edit study session'
-                    : 'Add a study session'}
-                </h2>
-              </div>
-            </div>
-
-            <form className="subject-form" onSubmit={handleSessionSubmit}>
-              <div className="study-planner-form-grid">
-                <div className="form-field">
-                  <label htmlFor="session-topic">Topic (optional)</label>
-                  <input
-                    id="session-topic"
-                    type="text"
-                    value={sessionForm.topic}
-                    onChange={(event) =>
-                      setSessionForm((current) => ({
-                        ...current,
-                        topic: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. Normalization practice problems"
-                    maxLength={MAX_TITLE_LENGTH}
-                    disabled={savingSession}
-                  />
+            <details
+              className="subject-form-card study-planner-form-card study-session-manual-card"
+              id="study-session-form"
+              open={manualSessionOpen}
+              onToggle={(event) =>
+                setManualSessionOpen(event.currentTarget.open)
+              }
+            >
+              <summary className="study-session-manual-summary">
+                <div className="study-session-manual-heading">
+                  <p className="page-eyebrow">
+                    {editingSessionId ? 'UPDATE SESSION' : 'MANUAL ENTRY'}
+                  </p>
+                  <h2>
+                    {editingSessionId
+                      ? 'Edit study session'
+                      : 'Log a session manually'}
+                  </h2>
+                  {!editingSessionId && (
+                    <p>
+                      Record completed or past study time without the timer.
+                    </p>
+                  )}
                 </div>
+                <span aria-hidden="true" />
+              </summary>
 
-                <div className="form-field">
-                  <label htmlFor="session-subject">Subject (optional)</label>
-                  <select
-                    id="session-subject"
-                    value={sessionForm.subjectId}
-                    onChange={(event) =>
-                      setSessionForm((current) => ({
-                        ...current,
-                        subjectId: event.target.value,
-                      }))
-                    }
-                    disabled={savingSession}
-                  >
-                    <option value="">No subject</option>
-                    {subjects.map((subject) => (
-                      <option key={subject.id} value={subject.id}>
-                        {subject.name}
-                        {subject.code ? ` (${subject.code})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="session-date">Date</label>
-                  <input
-                    id="session-date"
-                    type="date"
-                    value={sessionForm.date}
-                    onChange={(event) =>
-                      setSessionForm((current) => ({
-                        ...current,
-                        date: event.target.value,
-                      }))
-                    }
-                    disabled={savingSession}
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label htmlFor="session-minutes">Duration (minutes)</label>
-                  <input
-                    id="session-minutes"
-                    type="number"
-                    min="1"
-                    max={MAX_MINUTES}
-                    step="1"
-                    value={sessionForm.minutes}
-                    onChange={(event) =>
-                      setSessionForm((current) => ({
-                        ...current,
-                        minutes: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. 45"
-                    disabled={savingSession}
-                  />
-
-                  <div className="assignment-quick-dates">
-                    {DURATION_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() =>
-                          setSessionForm((current) => ({
-                            ...current,
-                            minutes: String(preset),
-                          }))
-                        }
-                        disabled={savingSession}
-                      >
-                        {formatDuration(preset)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="form-field study-planner-description-field">
-                  <label
-                    className="assignment-completed-field"
-                    htmlFor="session-completed"
-                  >
+              <form className="subject-form" onSubmit={handleSessionSubmit}>
+                <div className="study-planner-form-grid">
+                  <div className="form-field">
+                    <label htmlFor="session-topic">Topic (optional)</label>
                     <input
-                      id="session-completed"
-                      type="checkbox"
-                      checked={sessionForm.completed}
+                      id="session-topic"
+                      type="text"
+                      value={sessionForm.topic}
                       onChange={(event) =>
                         setSessionForm((current) => ({
                           ...current,
-                          completed: event.target.checked,
+                          topic: event.target.value,
+                        }))
+                      }
+                      placeholder="e.g. Normalization practice problems"
+                      maxLength={MAX_TITLE_LENGTH}
+                      disabled={savingSession}
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="session-subject">Subject (optional)</label>
+                    <select
+                      id="session-subject"
+                      value={sessionForm.subjectId}
+                      onChange={(event) =>
+                        setSessionForm((current) => ({
+                          ...current,
+                          subjectId: event.target.value,
+                        }))
+                      }
+                      disabled={savingSession}
+                    >
+                      <option value="">No subject</option>
+                      {subjects.map((subject) => (
+                        <option key={subject.id} value={subject.id}>
+                          {subject.name}
+                          {subject.code ? ` (${subject.code})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="session-date">Date</label>
+                    <input
+                      id="session-date"
+                      type="date"
+                      value={sessionForm.date}
+                      onChange={(event) =>
+                        setSessionForm((current) => ({
+                          ...current,
+                          date: event.target.value,
                         }))
                       }
                       disabled={savingSession}
                     />
-                    <span>I have completed this session</span>
-                  </label>
+                  </div>
 
-                  {sessionForm.completed &&
-                    sessionForm.minutes.trim() === '' && (
-                      <p className="assignment-date-hint">
-                        Add a duration so this session counts toward your
-                        study time.
-                      </p>
-                    )}
+                  <div className="form-field">
+                    <label htmlFor="session-minutes">Duration (minutes)</label>
+                    <input
+                      id="session-minutes"
+                      type="number"
+                      min="1"
+                      max={MAX_MINUTES}
+                      step="1"
+                      value={sessionForm.minutes}
+                      onChange={(event) =>
+                        setSessionForm((current) => ({
+                          ...current,
+                          minutes: event.target.value,
+                        }))
+                      }
+                      placeholder="e.g. 45"
+                      disabled={savingSession}
+                    />
+
+                    <div className="assignment-quick-dates">
+                      {DURATION_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() =>
+                            setSessionForm((current) => ({
+                              ...current,
+                              minutes: String(preset),
+                            }))
+                          }
+                          disabled={savingSession}
+                        >
+                          {formatDuration(preset)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="form-field study-planner-description-field">
+                    <label
+                      className="assignment-completed-field"
+                      htmlFor="session-completed"
+                    >
+                      <input
+                        id="session-completed"
+                        type="checkbox"
+                        checked={sessionForm.completed}
+                        onChange={(event) =>
+                          setSessionForm((current) => ({
+                            ...current,
+                            completed: event.target.checked,
+                          }))
+                        }
+                        disabled={savingSession}
+                      />
+                      <span>I have completed this session</span>
+                    </label>
+
+                    {sessionForm.completed &&
+                      sessionForm.minutes.trim() === '' && (
+                        <p className="assignment-date-hint">
+                          Add a duration so this session counts toward your
+                          study time.
+                        </p>
+                      )}
+                  </div>
                 </div>
-              </div>
 
-              {sessionError && <p className="page-error">{sessionError}</p>}
+                {sessionError && <p className="page-error">{sessionError}</p>}
 
-              <div className="subject-form-actions">
-                {editingSessionId && (
+                <div className="subject-form-actions">
+                  {editingSessionId && (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={resetSessionForm}
+                      disabled={savingSession}
+                    >
+                      Cancel
+                    </button>
+                  )}
+
                   <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={resetSessionForm}
+                    type="submit"
+                    className="page-primary-button"
                     disabled={savingSession}
                   >
-                    Cancel
+                    {savingSession
+                      ? 'Saving…'
+                      : editingSessionId
+                        ? 'Save changes'
+                        : 'Add session'}
                   </button>
-                )}
-
-                <button
-                  type="submit"
-                  className="page-primary-button"
-                  disabled={savingSession}
-                >
-                  {savingSession
-                    ? 'Saving…'
-                    : editingSessionId
-                      ? 'Save changes'
-                      : 'Add session'}
-                </button>
-              </div>
-            </form>
-          </section>
+                </div>
+              </form>
+            </details>
+          </div>
 
           {loading ? (
             <div className="study-planner-state-card">
@@ -1093,6 +1165,7 @@ export default function StudyPlannerPage() {
           )}
         </>
       )}
+      </div>
     </main>
   )
 }

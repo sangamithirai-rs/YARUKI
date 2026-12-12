@@ -1,0 +1,466 @@
+.study-planner-page {
+  gap: 18px;
+  padding: 26px clamp(18px, 3vw, 34px) 32px;
+}
+
+.study-planner-page > .page-header {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(41, 39, 37, 0.1);
+}
+
+.study-planner-insights {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.study-planner-overview.study-planner-overview-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  align-content: stretch;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 12px 30px rgba(67, 52, 47, 0.05);
+}
+
+.study-planner-page .daybreak-stat-card {
+  min-height: 94px;
+  padding: 13px 15px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.study-planner-page .daybreak-stat-card:not(:nth-child(2n)) {
+  border-right: 1px solid #e8e2dc;
+}
+
+.study-planner-page .daybreak-stat-card:nth-child(-n + 2) {
+  border-bottom: 1px solid #e8e2dc;
+}
+
+.study-planner-page .daybreak-stat-label {
+  color: #48433f;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+}
+
+.study-planner-page .daybreak-stat-value {
+  color: #292725;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 650;
+}
+
+.study-planner-page .daybreak-stat-detail {
+  color: #625b55;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.study-week-chart {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 22px);
+  border: 1px solid rgba(41, 39, 37, 0.08);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 14px 36px rgba(67, 52, 47, 0.06);
+}
+
+.study-week-chart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ebe6e1;
+}
+
+.study-week-chart-heading .page-eyebrow {
+  margin-bottom: 6px;
+  color: #625b55;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.study-week-chart-heading h2 {
+  margin: 0;
+  color: #292725;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.2;
+}
+
+.study-week-chart-heading > p {
+  margin: 0;
+  color: #393532;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.study-week-chart .daybreak-bar-chart {
+  min-height: 150px;
+  padding-top: 14px;
+}
+
+.study-week-chart .daybreak-bar-track {
+  height: 88px;
+  background: #eeebe7;
+}
+
+.study-planner-page .study-week-chart .daybreak-bar-column .daybreak-bar-fill {
+  background: #685e56;
+}
+
+.study-week-chart .daybreak-bar-label,
+.study-week-chart .daybreak-bar-value {
+  color: #48433f;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.study-week-chart .daybreak-bar-value {
+  overflow-wrap: anywhere;
+}
+
+.study-week-chart-skeleton {
+  display: grid;
+  min-height: 150px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(8px, 2vw, 20px);
+  padding: 20px 4px 18px;
+}
+
+.study-week-chart-skeleton span {
+  width: min(100%, 30px);
+  height: 40%;
+  justify-self: center;
+  border-radius: 999px;
+  background: #e8e4df;
+  animation: study-week-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.study-week-chart-skeleton span:nth-child(2n) {
+  height: 68%;
+}
+
+.study-week-chart-skeleton span:nth-child(3n) {
+  height: 52%;
+}
+
+.study-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  border-color: rgba(41, 39, 37, 0.1);
+  background: rgba(255, 255, 255, 0.72);
+  scrollbar-width: thin;
+}
+
+.study-tabs button {
+  min-height: 40px;
+  color: #48433f;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.study-tabs button.active {
+  background: #292725;
+  color: #fff;
+}
+
+.study-planner-page .subject-form-card,
+.study-planner-page .study-plan-card,
+.study-planner-page .study-session-row,
+.study-planner-page .study-planner-state-card {
+  border-color: rgba(41, 39, 37, 0.09);
+  box-shadow: 0 10px 28px rgba(67, 52, 47, 0.045);
+}
+
+.study-planner-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.study-planner-workbench .focus-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+}
+
+.study-planner-workbench .focus-start-form {
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.study-planner-workbench .subject-form-card {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+}
+
+.study-planner-workbench .subject-form-header {
+  margin-bottom: 14px;
+}
+
+.study-planner-workbench .study-planner-form-grid {
+  gap: 16px;
+}
+
+.study-planner-workbench .study-planner-description-field textarea {
+  min-height: 76px;
+}
+
+.study-planner-page .study-session-row {
+  border-left: 3px solid #c9c1b9;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.study-planner-page .study-session-row.study-session-done {
+  border-left-color: #8d867e;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.study-planner-page .study-session-main h3 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.study-planner-page .study-session-main p {
+  color: #514c48;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.study-planner-page .study-session-duration,
+.study-planner-page .study-session-status {
+  min-height: 30px;
+  padding: 0 10px;
+  background: #f1efec;
+  color: #514c48;
+  font-size: 13px;
+}
+
+.study-planner-page .study-session-status.done {
+  background: #e9e7e3;
+  color: #393532;
+}
+
+.study-planner-page .study-session-actions {
+  gap: 6px;
+}
+
+.study-planner-page .study-session-actions button,
+.study-planner-page .study-plan-card-actions button {
+  min-height: 40px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+.study-planner-page .study-session-actions button.complete-action {
+  border-color: #292725;
+  background: #292725;
+  color: #fff;
+}
+
+.study-planner-page
+  .study-session-actions
+  button.complete-action:hover:not(:disabled) {
+  border-color: #45413e;
+  background: #45413e;
+  color: #fff;
+}
+
+.study-planner-page .study-session-actions button.reopen-action {
+  border-color: #d8d1c9;
+  color: #514c48;
+}
+
+.study-planner-page .assignment-quick-dates button {
+  border-color: #d8d1c9;
+  background: #f4f2ef;
+  color: #514c48;
+}
+
+.study-planner-page .assignment-quick-dates button:hover:not(:disabled) {
+  background: #e9e5e0;
+  color: #292725;
+}
+
+.study-planner-page .study-plan-card {
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.study-planner-page .study-plan-date-label {
+  color: #625b55;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.study-planner-page .study-plan-date strong,
+.study-planner-page .study-plan-card-content p,
+.study-planner-page .study-plan-when-badge {
+  font-size: 13px;
+}
+
+.study-planner-page .study-plan-when-badge {
+  background: #f1efec;
+  color: #514c48;
+}
+
+.study-planner-page .study-plan-card-content h3 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.study-planner-page .study-plan-card-actions {
+  flex-wrap: wrap;
+}
+
+.study-planner-page .study-planner-state-card {
+  min-height: 110px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.study-planner-page .study-planner-state-card h3 {
+  font-size: 18px;
+}
+
+.study-planner-page .study-planner-state-card p {
+  max-width: 460px;
+  font-size: 14px;
+}
+
+@keyframes study-week-pulse {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .study-planner-page .study-session-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .study-planner-workbench .focus-start-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-planner-workbench .focus-start-form .form-field:first-child,
+  .study-planner-workbench .focus-start-form .focus-start {
+    grid-column: 1 / -1;
+  }
+
+  .study-planner-page .study-session-meta {
+    flex-wrap: wrap;
+  }
+
+  .study-planner-page .study-session-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 980px) {
+  .study-planner-page {
+    padding: 22px 24px 28px;
+  }
+
+  .study-planner-insights,
+  .study-planner-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study-planner-overview.study-planner-overview-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 520px) {
+  .study-planner-page {
+    gap: 12px;
+    padding: 18px 16px 24px;
+  }
+
+  .study-planner-overview.study-planner-overview-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .study-planner-page .daybreak-stat-card {
+    min-height: 88px;
+    padding: 12px;
+  }
+
+  .study-planner-page .daybreak-stat-label,
+  .study-planner-page .daybreak-stat-detail {
+    font-size: 13px;
+  }
+
+  .study-week-chart-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .study-week-chart-heading > p {
+    text-align: left;
+  }
+
+  .study-week-chart .daybreak-bar-chart {
+    gap: 4px;
+    margin-inline: -8px;
+    min-height: 138px;
+  }
+
+  .study-week-chart .daybreak-bar-track {
+    width: min(100%, 22px);
+    height: 78px;
+  }
+
+  .study-week-chart .daybreak-bar-label,
+  .study-week-chart .daybreak-bar-value {
+    font-size: 13px;
+  }
+
+  .study-tabs {
+    align-self: stretch;
+  }
+
+  .study-tabs button {
+    flex: 1 0 auto;
+  }
+
+  .study-planner-workbench .focus-panel,
+  .study-planner-workbench .subject-form-card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-week-chart-skeleton span {
+    animation: none;
+  }
+}

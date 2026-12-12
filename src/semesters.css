@@ -93,7 +93,7 @@
 
 .semester-table thead th {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -101,7 +101,7 @@
   display: block;
   margin-top: 2px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -114,7 +114,7 @@
 .semester-note {
   margin: 12px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 

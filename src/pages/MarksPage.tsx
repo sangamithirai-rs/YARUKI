@@ -20,6 +20,7 @@ import '../grading.css'
 const MAX_NAME_LENGTH = 100
 
 type SortMode = 'oldest' | 'newest' | 'highest' | 'lowest'
+type TrendScope = 'selected' | 'all'
 
 // Avoids long floating-point tails such as 0.30000000000000004
 function formatNumber(value: number): string {
@@ -80,6 +81,7 @@ function MarksPage() {
 
   const preferences = usePreferences()
   const [sortMode, setSortMode] = useState<SortMode>('oldest')
+  const [trendScope, setTrendScope] = useState<TrendScope>('selected')
   const [targetPercent, setTargetPercent] = useState('75')
   const [nextMax, setNextMax] = useState('50')
 
@@ -424,8 +426,15 @@ function MarksPage() {
       mark.marks_obtained >= 0 &&
       subjects.some((subject) => subject.id === mark.subject_id)
   )
+  const chartSubjects =
+    trendScope === 'selected' && selectedSubjectId
+      ? subjects.filter((subject) => subject.id === selectedSubjectId)
+      : subjects
+  const scopedChartMarks = validChartMarks.filter((mark) =>
+    chartSubjects.some((subject) => subject.id === mark.subject_id)
+  )
   const chartDays = [...new Set(
-    validChartMarks.map((mark) =>
+    scopedChartMarks.map((mark) =>
       toDateKey(mark.assessment_date ?? mark.created_at)
     )
   )].sort()
@@ -435,9 +444,9 @@ function MarksPage() {
   const chartWidth = 640
   const chartHeight = 220
   const chartPadding = 18
-  const subjectSeries = subjects
+  const subjectSeries = chartSubjects
     .map((subject) => {
-      const points = validChartMarks
+      const points = scopedChartMarks
         .filter((mark) => mark.subject_id === subject.id)
         .map((mark) => {
           const day = toDateKey(mark.assessment_date ?? mark.created_at)
@@ -491,6 +500,7 @@ function MarksPage() {
         </button>
       </header>
 
+      <div className="page-main-scroll">
       {error && <div className="page-error">{error}</div>}
 
       {loading ? (
@@ -541,14 +551,14 @@ function MarksPage() {
                 </strong>
               </div>
 
-              <div className="marks-summary-card">
+              <div className="marks-summary-card marks-summary-card--primary">
                 <span>Overall percentage</span>
                 <strong>
                   {totalMaximum > 0 ? `${percentage.toFixed(1)}%` : '—'}
                 </strong>
               </div>
 
-              <div className="marks-summary-card">
+              <div className="marks-summary-card marks-summary-card--grade">
                 <span>Grade</span>
                 <strong>{gradeBand ? gradeBand.grade : '—'}</strong>
                 {gradeBand && (
@@ -605,20 +615,48 @@ function MarksPage() {
             <div className="marks-trends-heading">
               <div>
                 <p className="page-eyebrow">ASSESSMENT TRENDS</p>
-                <h2>Progress by subject</h2>
+                <h2>
+                  {trendScope === 'selected' && selectedSubject
+                    ? 'Progress in this subject'
+                    : 'Progress by subject'}
+                </h2>
               </div>
-              {chartDays.length > 0 && (
-                <div className="marks-trend-axis-labels" aria-hidden="true">
-                  <span>{parseDay(chartDays[0]).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                  })}</span>
-                  <span>{parseDay(chartDays[chartDays.length - 1]).toLocaleDateString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                  })}</span>
-                </div>
-              )}
+              <div className="marks-trend-controls">
+                {subjects.length > 1 && (
+                  <div
+                    className="marks-trend-scope"
+                    role="group"
+                    aria-label="Trend chart scope"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={trendScope === 'selected'}
+                      onClick={() => setTrendScope('selected')}
+                    >
+                      This subject
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={trendScope === 'all'}
+                      onClick={() => setTrendScope('all')}
+                    >
+                      All subjects
+                    </button>
+                  </div>
+                )}
+                {chartDays.length > 0 && (
+                  <div className="marks-trend-axis-labels" aria-hidden="true">
+                    <span>{parseDay(chartDays[0]).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })}</span>
+                    <span>{parseDay(chartDays[chartDays.length - 1]).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })}</span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {trendLoading ? (
@@ -635,7 +673,11 @@ function MarksPage() {
                 <svg
                   viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                   role="img"
-                  aria-label="Assessment percentage trends for each subject"
+                  aria-label={
+                    trendScope === 'selected' && selectedSubject
+                      ? `Assessment percentage trend for ${selectedSubject.name}`
+                      : 'Assessment percentage trends for each subject'
+                  }
                   preserveAspectRatio="none"
                 >
                   <line
@@ -694,7 +736,9 @@ function MarksPage() {
                   ))}
                 </div>
                 <p className="marks-chart-note">
-                  Each color represents a subject; dots are assessment results.
+                  {trendScope === 'selected'
+                    ? 'Dots show assessment results for this subject.'
+                    : 'Each color represents a subject; dots are assessment results.'}{' '}
                   A single result appears as a point.
                 </p>
               </>
@@ -950,48 +994,55 @@ function MarksPage() {
           </section>
 
           {marks.length > 0 && (
-            <section className="marks-target-card">
-              <h2>Target planner</h2>
+            <details className="marks-target-card">
+              <summary className="marks-target-summary">
+                <div>
+                  <h2>Target planner</h2>
+                  <p>Plan the score needed on your next assessment.</p>
+                </div>
+              </summary>
+              <div className="marks-target-content">
+                <p className="marks-target-intro">
+                  Set a target for {selectedSubject?.name ?? 'this subject'}.
+                </p>
+                <div className="marks-target-fields">
+                  <div className="form-field">
+                    <label htmlFor="target-percent">Target overall (%)</label>
+                    <input
+                      id="target-percent"
+                      type="number"
+                      min="1"
+                      max="100"
+                      step="any"
+                      value={targetPercent}
+                      onChange={(event) =>
+                        setTargetPercent(event.target.value)
+                      }
+                    />
+                  </div>
 
-              <p className="marks-target-intro">
-                Find out what you need on the next assessment to reach a
-                goal for {selectedSubject?.name ?? 'this subject'}.
-              </p>
-
-              <div className="marks-target-fields">
-                <div className="form-field">
-                  <label htmlFor="target-percent">Target overall (%)</label>
-                  <input
-                    id="target-percent"
-                    type="number"
-                    min="1"
-                    max="100"
-                    step="any"
-                    value={targetPercent}
-                    onChange={(event) => setTargetPercent(event.target.value)}
-                  />
+                  <div className="form-field">
+                    <label htmlFor="target-next-max">
+                      Next assessment is out of
+                    </label>
+                    <input
+                      id="target-next-max"
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={nextMax}
+                      onChange={(event) => setNextMax(event.target.value)}
+                    />
+                  </div>
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="target-next-max">
-                    Next assessment is out of
-                  </label>
-                  <input
-                    id="target-next-max"
-                    type="number"
-                    min="1"
-                    step="any"
-                    value={nextMax}
-                    onChange={(event) => setNextMax(event.target.value)}
-                  />
-                </div>
+                <p className="marks-target-result">{targetMessage}</p>
               </div>
-
-              <p className="marks-target-result">{targetMessage}</p>
-            </section>
+            </details>
           )}
         </>
       )}
+      </div>
     </main>
   )
 }

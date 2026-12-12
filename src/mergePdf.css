@@ -71,7 +71,7 @@
   border-radius: 999px;
   background: var(--color-accent);
   color: var(--color-bg);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
 }
@@ -116,7 +116,7 @@
 .merge-note {
   margin: 14px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .merge-success {
@@ -155,7 +155,7 @@
   flex-shrink: 0;
   min-width: 22px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
 }
@@ -258,5 +258,5 @@
   display: block;
   margin-top: 3px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }

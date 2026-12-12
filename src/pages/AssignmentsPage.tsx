@@ -33,6 +33,11 @@ import {
   exportAssignmentsCsv,
   exportAssignmentsPdf,
 } from '../services/exportService'
+import StatCard from '../components/StatCard'
+import EmptyState from '../components/EmptyState'
+import ProgressRing from '../components/ProgressRing'
+import { getSubjectHue } from '../lib/subjectColors'
+import './AssignmentsPage.css'
 
 const MAX_TITLE_LENGTH = 100
 const MAX_DESCRIPTION_LENGTH = 1000
@@ -70,6 +75,9 @@ function AssignmentsPage() {
     useState<AssignmentFormSnapshot | null>(null)
   const [subtasks, setSubtasks] = useState<AssignmentSubtask[]>([])
   const [subtaskDrafts, setSubtaskDrafts] = useState<string[]>([])
+  const [quickTitle, setQuickTitle] = useState('')
+  const [quickSubjectId, setQuickSubjectId] = useState('')
+  const [quickDueDate, setQuickDueDate] = useState('')
   const [notificationStatus, setNotificationStatus] =
     useState<NotificationPermission>(
       'Notification' in window ? Notification.permission : 'denied'
@@ -416,6 +424,35 @@ function AssignmentsPage() {
     }
   }
 
+  async function handleQuickAdd(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+
+    const trimmedTitle = quickTitle.trim()
+    if (!trimmedTitle) {
+      setError('Please enter an assignment title.')
+      return
+    }
+
+    try {
+      setSaving(true)
+      const created = await addAssignment(
+        trimmedTitle,
+        undefined,
+        quickDueDate || undefined,
+        quickSubjectId || undefined
+      )
+      setAssignments((current) => [...current, created])
+      setQuickTitle('')
+      setQuickSubjectId('')
+      setQuickDueDate('')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to save assignment.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function handleToggleCompleted(assignment: Assignment) {
     if (togglingId || deletingId) return
 
@@ -662,6 +699,7 @@ function AssignmentsPage() {
         </div>
       </header>
 
+      <div className="page-main-scroll">
       {error && (
         <div className="page-error" role="alert">
           {error}
@@ -677,43 +715,62 @@ function AssignmentsPage() {
         </div>
       )}
 
-      <section className="assignments-overview">
-        <div className="assignment-summary-card">
-          <span>Pending</span>
-          <strong>{pendingCount}</strong>
-        </div>
-
-        <div className="assignment-summary-card">
-          <span>Completed</span>
-          <strong>{completedCount}</strong>
-        </div>
-
-        <div className="assignment-summary-card">
-          <span>Overdue</span>
-          <strong className={overdueCount > 0 ? 'assignment-alert' : undefined}>
-            {overdueCount}
-          </strong>
-        </div>
-      </section>
+      {pendingCount === 0 && completedCount === 0 && overdueCount === 0 ? (
+        <p className="assignment-zero-summary">
+          0 pending · 0 completed · 0 overdue
+        </p>
+      ) : (
+        <section className="assignment-stat-grid" aria-label="Assignment summary">
+          <StatCard
+            label="Pending"
+            value={pendingCount}
+            detail="Still to do"
+            tone="lavender"
+          />
+          <StatCard
+            label="Completed"
+            value={completedCount}
+            detail="Finished tasks"
+            tone="sage"
+          />
+          <StatCard
+            label="Overdue"
+            value={overdueCount}
+            detail="Past the due date"
+            tone="peach"
+          />
+        </section>
+      )}
 
       {assignments.length > 0 && (
         <div className="assignment-progress">
-          <div className="assignment-progress-text">
-            <span>
-              {completedCount} of {assignments.length} completed
-            </span>
-            <strong>{completionRate}%</strong>
+          <div className="assignment-progress-copy">
+            <div className="assignment-progress-text">
+              <span>
+                {completedCount} of {assignments.length} assignments completed
+              </span>
+              <strong>{completionRate}%</strong>
+            </div>
+
+            <div
+              className="assignment-progress-bar"
+              role="progressbar"
+              aria-label="Assignment completion"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completionRate}
+            >
+              <span style={{ width: `${completionRate}%` }} />
+            </div>
           </div>
 
-          <div
-            className="assignment-progress-bar"
-            role="progressbar"
-            aria-label="Assignment completion"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={completionRate}
-          >
-            <span style={{ width: `${completionRate}%` }} />
+          <div className="assignment-progress-ring">
+            <ProgressRing
+              progress={completionRate / 100}
+              label="done"
+              valueText={`${completionRate}%`}
+              size={76}
+            />
           </div>
         </div>
       )}
@@ -1037,52 +1094,123 @@ function AssignmentsPage() {
           </div>
         )}
 
+        {!loading &&
+          assignments.length > 0 &&
+          filteredAssignments.length > 0 && (
+            <form
+              className="assignment-quick-add"
+              onSubmit={handleQuickAdd}
+              aria-label="Quick add an assignment"
+            >
+              <div className="assignment-quick-field">
+                <label htmlFor="quick-assignment-title">Assignment</label>
+                <input
+                  id="quick-assignment-title"
+                  type="text"
+                  value={quickTitle}
+                  onChange={(event) => setQuickTitle(event.target.value)}
+                  placeholder="What needs doing?"
+                  maxLength={MAX_TITLE_LENGTH}
+                  required
+                  disabled={saving}
+                />
+              </div>
+              <div className="assignment-quick-field">
+                <label htmlFor="quick-assignment-subject">Subject</label>
+                <select
+                  id="quick-assignment-subject"
+                  value={quickSubjectId}
+                  onChange={(event) => setQuickSubjectId(event.target.value)}
+                  disabled={saving}
+                >
+                  <option value="">No subject</option>
+                  {subjects.map((subject) => (
+                    <option key={subject.id} value={subject.id}>
+                      {subject.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="assignment-quick-field">
+                <label htmlFor="quick-assignment-date">Due date</label>
+                <input
+                  id="quick-assignment-date"
+                  type="date"
+                  value={quickDueDate}
+                  onChange={(event) => setQuickDueDate(event.target.value)}
+                  disabled={saving}
+                />
+              </div>
+              <button
+                type="submit"
+                className="page-primary-button"
+                disabled={saving}
+              >
+                {saving ? 'Adding…' : 'Add'}
+              </button>
+            </form>
+          )}
+
         {loading ? (
           <div className="assignments-state-card">
             <div className="state-spinner" aria-hidden="true" />
             <p>Loading your assignments...</p>
           </div>
         ) : assignments.length === 0 ? (
-          <div className="assignments-state-card empty-state">
-            <div className="empty-state-icon">✓</div>
-            <h3>No assignments yet</h3>
-            <p>
-              Add an assignment to keep your coursework and deadlines organized.
-            </p>
-            <button
-              type="button"
-              className="page-primary-button"
-              onClick={openAddForm}
-            >
-              <span>+</span> Add your first assignment
-            </button>
-          </div>
-        ) : filteredAssignments.length === 0 ? (
-          <div className="assignments-state-card empty-state">
-            <div className="empty-state-icon">✓</div>
-            <h3>No matching assignments</h3>
-            <p>Try a different search or filter.</p>
-            {filtersActive && (
+          <EmptyState
+            title="No assignments yet"
+            description="Add an assignment to keep your coursework and deadlines organized."
+            action={
               <button
                 type="button"
-                className="secondary-button"
-                onClick={clearFilters}
+                className="page-primary-button"
+                onClick={openAddForm}
               >
-                Clear filters
+                <span>+</span> Add your first assignment
               </button>
-            )}
-          </div>
+            }
+          />
+        ) : filteredAssignments.length === 0 ? (
+          <EmptyState
+            title="No matching assignments"
+            description="Try a different search or filter."
+            action={
+              filtersActive ? (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           groups.map((group) => (
             <div className="assignment-group" key={group.key}>
               <h3 className="assignment-group-title">
-                {group.label} <span>{group.items.length}</span>
+                {group.key === 'overdue' ? 'Past due' : group.label}{' '}
+                <span>{group.items.length}</span>
               </h3>
 
               <div className="assignments-list">
                 {group.items.map((assignment) => {
                   const days = getDays(assignment)
                   const overdue = isOverdue(assignment)
+                  const assignmentSubtasks = subtasks.filter(
+                    (subtask) => subtask.assignment_id === assignment.id
+                  )
+                  const completedSubtasks = assignmentSubtasks.filter(
+                    (subtask) => subtask.completed
+                  ).length
+                  const subtaskProgress = assignmentSubtasks.length
+                    ? Math.round(
+                        (completedSubtasks / assignmentSubtasks.length) * 100
+                      )
+                    : 0
+                  const subjectName = getSubjectName(assignment.subject_id)
+                  const subjectHue = getSubjectHue(subjectName)
                   const soon =
                     !assignment.completed &&
                     days !== null &&
@@ -1094,7 +1222,7 @@ function AssignmentsPage() {
                       key={assignment.id}
                       className={`assignment-card ${
                         assignment.completed ? 'assignment-completed' : ''
-                      }`}
+                      } ${overdue ? 'assignment-overdue-card' : ''}`}
                     >
                       <button
                         type="button"
@@ -1125,13 +1253,31 @@ function AssignmentsPage() {
                                 : ''
                             }`}
                           >
-                            {getDueLabel(assignment)}
+                            {overdue ? 'Past due' : getDueLabel(assignment)}
                           </span>
                         </div>
 
-                        <p className="assignment-subject">
-                          {getSubjectName(assignment.subject_id)}
-                        </p>
+                        <div className="assignment-card-meta">
+                          <span
+                            className="assignment-subject"
+                            style={{
+                              backgroundColor: `hsl(${subjectHue} 55% 88%)`,
+                              color: '#292725',
+                            }}
+                          >
+                            {subjectName}
+                          </span>
+                          <time
+                            className="assignment-due-date"
+                            dateTime={
+                              assignment.due_date
+                                ? toDateKey(assignment.due_date)
+                                : undefined
+                            }
+                          >
+                            {formatDueDate(assignment.due_date)}
+                          </time>
+                        </div>
 
                         {assignment.description && (
                           <p className="assignment-description">
@@ -1139,17 +1285,28 @@ function AssignmentsPage() {
                           </p>
                         )}
 
-                        {subtasks.some(
-                          (subtask) =>
-                            subtask.assignment_id === assignment.id
-                        ) && (
-                          <div className="assignment-subtasks">
-                            {subtasks
-                              .filter(
-                                (subtask) =>
-                                  subtask.assignment_id === assignment.id
-                              )
-                              .map((subtask) => (
+                        {assignmentSubtasks.length > 0 && (
+                          <div className="assignment-subtask-block">
+                            <div className="assignment-subtask-progress-label">
+                              <span>Subtasks</span>
+                              <strong>
+                                {completedSubtasks} of {assignmentSubtasks.length} done
+                              </strong>
+                            </div>
+                            <div
+                              className="assignment-subtask-progress"
+                              role="progressbar"
+                              aria-label={`${assignment.title} subtask progress`}
+                              aria-valuemin={0}
+                              aria-valuemax={assignmentSubtasks.length}
+                              aria-valuenow={completedSubtasks}
+                            >
+                              <span
+                                style={{ width: `${subtaskProgress}%` }}
+                              />
+                            </div>
+                            <div className="assignment-subtasks">
+                              {assignmentSubtasks.map((subtask) => (
                                 <div
                                   className="assignment-subtask"
                                   key={subtask.id}
@@ -1188,12 +1345,11 @@ function AssignmentsPage() {
                                   </button>
                                 </div>
                               ))}
+                            </div>
                           </div>
                         )}
 
                         <div className="assignment-card-footer">
-                          <span>{formatDueDate(assignment.due_date)}</span>
-
                           <div className="assignment-actions">
                             <button
                               type="button"
@@ -1249,6 +1405,7 @@ function AssignmentsPage() {
           ))
         )}
       </section>
+      </div>
     </main>
   )
 }

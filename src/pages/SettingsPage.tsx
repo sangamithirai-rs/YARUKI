@@ -304,6 +304,7 @@ export default function SettingsPage() {
         </div>
       </header>
 
+      <div className="page-main-scroll">
       <section className="settings-section">
         <div className="settings-section-heading">
           <div>
@@ -569,6 +570,7 @@ export default function SettingsPage() {
           </button>
         </div>
       </section>
+      </div>
     </main>
   )
 }

@@ -491,6 +491,7 @@ function SubjectsPage() {
         </button>
       </header>
 
+      <div className="page-main-scroll">
       {error && (
         <div className="page-error">
           {error}
@@ -907,6 +908,7 @@ function SubjectsPage() {
           </>
         )}
       </section>
+      </div>
     </main>
   )
 }

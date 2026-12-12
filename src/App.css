@@ -93,7 +93,7 @@
 
   color: var(--color-accent);
 
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.16em;
   line-height: 1.4;
@@ -238,7 +238,7 @@
 
   border-radius: var(--radius-md);
 
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -436,7 +436,7 @@
 }
 
 .dashboard-label {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   letter-spacing: 0.2em;
   font-weight: 700;
@@ -761,7 +761,7 @@
 .dashboard-main {
   width: min(100%, var(--content-max-width));
   margin: 0 auto;
-  padding: 38px 44px 56px;
+  padding: 24px 44px 36px;
 }
 
 /* ---------------------------------------------------------
@@ -780,9 +780,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
 
-  margin-bottom: 34px;
+  margin-bottom: 22px;
 }
 
 .header-left {
@@ -794,7 +794,7 @@
 
   color: var(--color-accent);
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.16em;
   line-height: 1.4;
@@ -899,7 +899,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
 
   text-overflow: ellipsis;
@@ -954,7 +954,7 @@
 
   color: var(--color-text-secondary);
 
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -993,7 +993,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -1004,15 +1004,15 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
-  gap: 18px;
+  gap: 14px;
 
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .dashboard-panel {
   min-width: 0;
 
-  padding: 28px;
+  padding: 22px;
 
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -1066,7 +1066,7 @@
 
   color: var(--color-accent);
 
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.16em;
   line-height: 1.4;
@@ -1088,7 +1088,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -1254,7 +1254,7 @@
   background: var(--color-surface);
   color: var(--color-text-muted);
 
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.04em;
 }
@@ -1284,7 +1284,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1317,8 +1317,7 @@
   }
 
   .dashboard-main {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding: 22px 24px 32px;
   }
 
   .dashboard-header {
@@ -1382,16 +1381,17 @@
 
     border-radius: 9px;
 
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .dashboard-main {
-    padding: 28px 18px 42px;
+    padding: 20px 18px 30px;
   }
 
   .dashboard-header {
     flex-direction: column;
-    margin-bottom: 26px;
+    gap: 14px;
+    margin-bottom: 18px;
   }
 
   .profile-chip {
@@ -1405,23 +1405,32 @@
   }
 
   .stat-grid {
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
   .dashboard-grid {
-    gap: 14px;
-    margin-bottom: 14px;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 
   .dashboard-panel {
-    padding: 22px;
+    padding: 18px;
+  }
+
+  .page-main {
+    padding: 20px 16px 30px;
+  }
+
+  .page-header {
+    gap: 12px;
+    margin-bottom: 16px;
   }
 }
 
 @media (max-width: 520px) {
   .dashboard-main {
-    padding: 24px 14px 36px;
+    padding: 16px 12px 26px;
   }
 
   .dashboard-header h1 {
@@ -1437,16 +1446,16 @@
   }
 
   .stat-card {
-    padding: 16px;
+    padding: 14px;
   }
 
   .stat-card strong {
-    margin-top: 15px;
-    font-size: 25px;
+    margin-top: 10px;
+    font-size: 24px;
   }
 
   .stat-card small {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .stat-icon {
@@ -1472,7 +1481,7 @@
   }
 
   .snapshot-row span {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .snapshot-row strong {
@@ -1517,16 +1526,16 @@
 .page-main {
   width: min(100%, var(--content-max-width));
   margin: 0 auto;
-  padding: 38px 44px 56px;
+  padding: 24px 44px 36px;
 }
 
 .page-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 28px;
+  gap: 22px;
 
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
 .page-header h1 {
@@ -1545,7 +1554,7 @@
 
   color: var(--color-accent);
 
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.16em;
   line-height: 1.4;
@@ -1762,7 +1771,7 @@
 .form-field label {
   color: var(--color-text);
 
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1844,7 +1853,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ---------------------------------------------------------
@@ -1932,7 +1941,7 @@
 
   cursor: pointer;
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 
   transition:
@@ -2002,7 +2011,7 @@
   background: var(--color-surface-muted);
   color: var(--color-text-secondary);
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -2155,11 +2164,11 @@
 
 @media (max-width: 520px) {
   .page-main {
-    padding: 24px 14px 36px;
+    padding: 16px 12px 24px;
   }
 
   .page-header h1 {
-    font-size: 29px;
+    font-size: 28px;
   }
 
   .page-description {
@@ -2218,7 +2227,7 @@
 .marks-subject-select label {
   color: var(--color-text);
 
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2282,7 +2291,7 @@
 .marks-summary-card > span {
   color: var(--color-text-secondary);
 
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -2350,7 +2359,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2401,7 +2410,7 @@
   background: var(--color-success-bg);
   color: var(--color-success);
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2424,7 +2433,7 @@
 
   cursor: pointer;
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 
   transition:
@@ -2610,7 +2619,7 @@
 
 .exam-summary-card span {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -2672,7 +2681,7 @@
   border-radius: 999px;
   background: var(--color-surface-muted);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2684,7 +2693,7 @@
   border-radius: 999px;
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -2702,7 +2711,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2720,7 +2729,7 @@
   overflow: hidden;
   margin: 10px 0 0;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -2748,7 +2757,7 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   transition:
     background-color var(--transition-fast),
@@ -2803,7 +2812,7 @@
 .past-exam-date {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2823,7 +2832,7 @@
 .past-exam-details p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Loading and empty states */
@@ -2973,7 +2982,7 @@
   padding: 4px 6px;
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .assignment-subtask > button:first-child {
@@ -3016,7 +3025,7 @@
   color: var(--color-error);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -3040,7 +3049,7 @@
 
 .assignment-summary-card span {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -3130,7 +3139,7 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   transition:
     background-color var(--transition-fast),
@@ -3252,7 +3261,7 @@
   border-radius: 999px;
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -3269,14 +3278,14 @@
 .assignment-subject {
   margin: 6px 0 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
 }
 
 .assignment-description {
   margin: 12px 0 0;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -3295,7 +3304,7 @@
 
 .assignment-card-footer > span {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -3313,7 +3322,7 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   transition:
     background-color var(--transition-fast),
@@ -3484,7 +3493,7 @@
 
 .study-planner-summary-note {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .study-planner-form-card {
@@ -3575,7 +3584,7 @@
 
 .study-plan-date-label {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3722,14 +3731,15 @@
 .materials-overview {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .materials-summary-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 22px;
+  gap: 12px;
+  min-height: 150px;
+  padding: 28px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -3750,7 +3760,7 @@
 
 .materials-summary-note {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .materials-upload-card {
@@ -3780,14 +3790,14 @@
 .materials-selected-file {
   margin: 8px 0 0;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
 .materials-library-section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .materials-count {
@@ -3822,15 +3832,15 @@
 .materials-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .material-card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
   min-width: 0;
-  padding: 22px;
+  padding: 28px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -3863,14 +3873,14 @@
   color: var(--color-accent);
   background: var(--color-accent-soft);
   border-radius: var(--radius-sm);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .material-added-date {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .material-card-content {
@@ -3890,7 +3900,7 @@
 .material-file-name {
   margin: 0 0 12px;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -3901,7 +3911,7 @@
   color: var(--color-text-secondary);
   background: var(--color-surface-muted);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -3969,7 +3979,7 @@
   }
 
   .materials-summary-card {
-    padding: 18px;
+    padding: 22px;
   }
 
   .materials-form-grid,
@@ -3983,7 +3993,7 @@
   }
 
   .material-card {
-    padding: 18px;
+    padding: 22px;
   }
 
   .material-card-actions {
@@ -4048,7 +4058,7 @@
 
 .analytics-summary-note {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -4105,7 +4115,7 @@
 .analytics-bar-value {
   min-height: 16px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -4130,7 +4140,7 @@
 
 .analytics-week-label {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -4197,7 +4207,7 @@
 .analytics-subject-row-heading > div span,
 .analytics-subject-detail {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .analytics-subject-row-heading > strong {
@@ -4244,7 +4254,7 @@
 
 .analytics-activity-grid span {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -4437,7 +4447,7 @@
 
 .settings-account-info span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .settings-readonly-badge,
@@ -4451,7 +4461,7 @@
   background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -4660,7 +4670,7 @@
 
 .exam-summary-card small {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .exams-toolbar {
@@ -4692,7 +4702,7 @@
 .exam-date-hint {
   margin: 6px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
@@ -4742,7 +4752,7 @@
   background: var(--color-surface);
   color: var(--color-error);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -4833,13 +4843,13 @@
   border-radius: 999px;
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .subject-stats small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
@@ -4899,7 +4909,7 @@
 .marks-summary-card small {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4960,7 +4970,7 @@
 .marks-target-intro {
   margin: 10px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .marks-sort {
@@ -4971,7 +4981,7 @@
 
 .marks-sort label {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -5098,7 +5108,7 @@
   gap: 8px;
   margin: 0 0 12px;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5109,7 +5119,7 @@
   border-radius: 999px;
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .assignment-due-label.assignment-soon {
@@ -5132,7 +5142,7 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -5144,7 +5154,7 @@
 .assignment-date-hint {
   margin: 6px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 @media (max-width: 760px) {
@@ -5300,7 +5310,7 @@
 .study-session-main p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .study-session-meta {
@@ -5318,7 +5328,7 @@
   border-radius: 999px;
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -5342,7 +5352,7 @@
   color: var(--color-text-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -5395,7 +5405,7 @@
   border-radius: 999px;
   background: #fdf3e1;
   color: #8a5a12;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -5413,7 +5423,7 @@
 /* Materials: 3-card overview, 3-field toolbar, file-type colours */
 
 .materials-overview-3 {
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .materials-toolbar-3 {
@@ -5458,6 +5468,10 @@
 }
 
 @media (max-width: 760px) {
+  .materials-overview-3 {
+    grid-template-columns: 1fr;
+  }
+
   .materials-toolbar-3 {
     grid-template-columns: 1fr;
   }
@@ -5475,6 +5489,7 @@
 }
 
 .materials-pick-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -5535,7 +5550,7 @@
 .materials-skipped {
   margin: 8px 0 0;
   color: var(--color-error);
-  font-size: 12px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -5548,7 +5563,7 @@
   color: var(--color-accent-hover);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -5656,6 +5671,6 @@
   display: inline-block;
   margin-top: 6px;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }

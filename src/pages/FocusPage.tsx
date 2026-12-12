@@ -47,7 +47,7 @@ export default function FocusPage() {
     <main className={`focus-page ${textOnly ? 'focus-page-text-only' : ''}`}>
       <DaybreakScene progress={day.progress} className="focus-page-scene" />
       <div className="focus-page-overlay">
-        <p className="focus-page-handwritten">a little time for yourself</p>
+        <p className="focus-page-handwritten">FOCUS SESSION</p>
         <h1>Find your focus.</h1>
         <p className="focus-page-summary">
           {day.studiedMinutes} of {Math.round(day.dailyGoalMinutes)} minutes
@@ -78,11 +78,10 @@ export default function FocusPage() {
       <button
         type="button"
         className="focus-text-toggle"
-        aria-label={textOnly ? 'Show focus controls' : 'Hide focus controls'}
-        aria-pressed={textOnly}
+        aria-expanded={!textOnly}
         onClick={() => setTextOnly((current) => !current)}
       >
-        text
+        {textOnly ? 'Show controls' : 'Hide controls'}
       </button>
     </main>
   )
