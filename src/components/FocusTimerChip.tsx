@@ -97,10 +97,10 @@ export default function FocusTimerChip({
       onClick={onOpen}
       aria-label={
         finished
-          ? 'Focus session finished. Open the study planner to save it.'
+          ? 'Focus session finished. Open Focus to save it.'
           : `Focus timer ${clock}${
               timer.status === 'paused' ? ' (paused)' : ''
-            }. Open the study planner.`
+            }. Open Focus.`
       }
     >
       <span className="focus-chip-clock">

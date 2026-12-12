@@ -193,15 +193,39 @@
   align-items: start;
 }
 
-.study-planner-workbench .focus-panel {
-  min-width: 0;
-  margin: 0;
-  padding: 24px;
+.study-planner-focus-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border: 1px solid rgba(41, 39, 37, 0.09);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 10px 28px rgba(67, 52, 47, 0.045);
 }
 
-.study-planner-workbench .focus-start-form {
-  gap: 16px;
-  margin-top: 16px;
+.study-planner-focus-cta .page-eyebrow {
+  margin: 0 0 6px;
+}
+
+.study-planner-focus-cta h2 {
+  margin: 0;
+  color: #292725;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 22px;
+}
+
+.study-planner-focus-cta p:not(.page-eyebrow) {
+  margin: 6px 0 0;
+  color: #625b55;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.study-planner-focus-cta .page-primary-button {
+  flex: 0 0 auto;
+  text-decoration: none;
 }
 
 .study-planner-workbench .subject-form-card {
@@ -365,13 +389,9 @@
     gap: 12px;
   }
 
-  .study-planner-workbench .focus-start-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .study-planner-workbench .focus-start-form .form-field:first-child,
-  .study-planner-workbench .focus-start-form .focus-start {
-    grid-column: 1 / -1;
+  .study-planner-focus-cta {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .study-planner-page .study-session-meta {
@@ -453,7 +473,6 @@
     flex: 1 0 auto;
   }
 
-  .study-planner-workbench .focus-panel,
   .study-planner-workbench .subject-form-card {
     padding: 16px;
   }

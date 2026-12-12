@@ -14,7 +14,6 @@ import {
   type StudySession,
 } from '../services/SessionService'
 import { getSubjects } from '../services/subjectService'
-import FocusTimerPanel from '../components/FocusTimerPanel'
 import StatCard from '../components/StatCard'
 import WeeklyBarChart from '../components/WeeklyBarChart'
 import type { Subject } from '../types/database'
@@ -755,12 +754,19 @@ export default function StudyPlannerPage() {
       {tab === 'sessions' ? (
         <>
           <div className="study-planner-workbench">
-            <FocusTimerPanel
-              subjects={subjects}
-              onSaved={(created) =>
-                setSessions((current) => [...current, created])
-              }
-            />
+            <section className="study-planner-focus-cta">
+              <div>
+                <p className="page-eyebrow">READY TO FOCUS?</p>
+                <h2>Start a focus session</h2>
+                <p>
+                  Timed sessions live on the Focus page. Saved sessions will
+                  appear here in your study history.
+                </p>
+              </div>
+              <a href="#focus" className="page-primary-button">
+                Go to Focus
+              </a>
+            </section>
 
             <details
               className="subject-form-card study-planner-form-card study-session-manual-card"
