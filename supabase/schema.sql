@@ -49,7 +49,7 @@ create table if not exists public.assignments (
   subject_id   uuid references public.subjects (id) on delete set null,
   title        text not null,
   description  text,
-  due_date     timestamptz,
+  due_date     date,
   completed    boolean not null default false,
   created_at   timestamptz not null default now()
 );

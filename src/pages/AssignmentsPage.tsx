@@ -261,6 +261,8 @@ function AssignmentsPage() {
   }
 
   async function handleToggleCompleted(assignment: Assignment) {
+    if (togglingId || deletingId) return
+
     try {
       setTogglingId(assignment.id)
       setError('')
@@ -280,6 +282,8 @@ function AssignmentsPage() {
   }
 
   async function handleDelete(assignment: Assignment) {
+    if (togglingId || deletingId) return
+
     const confirmed = await confirmDialog(
       `Delete the assignment "${assignment.title}"?`
     )
@@ -391,7 +395,11 @@ function AssignmentsPage() {
         </button>
       </header>
 
-      {error && <div className="page-error">{error}</div>}
+      {error && (
+        <div className="page-error" role="alert">
+          {error}
+        </div>
+      )}
 
       <section className="assignments-overview">
         <div className="assignment-summary-card">
@@ -619,6 +627,7 @@ function AssignmentsPage() {
                 type="button"
                 className={filter === option.value ? 'active' : ''}
                 onClick={() => setFilter(option.value)}
+                aria-pressed={filter === option.value}
               >
                 {option.label} ({option.count})
               </button>
@@ -626,7 +635,7 @@ function AssignmentsPage() {
           </div>
         </div>
 
-        {!loading && assignments.length > 1 && (
+        {!loading && assignments.length > 0 && (
           <div className="assignments-controls">
             <div className="form-field">
               <label htmlFor="assignments-search">Search</label>
@@ -784,6 +793,10 @@ function AssignmentsPage() {
                             <button
                               type="button"
                               onClick={() => openEditForm(assignment)}
+                              disabled={
+                                togglingId === assignment.id ||
+                                deletingId === assignment.id
+                              }
                             >
                               Edit
                             </button>
@@ -792,7 +805,10 @@ function AssignmentsPage() {
                               type="button"
                               className="delete-action"
                               onClick={() => handleDelete(assignment)}
-                              disabled={deletingId === assignment.id}
+                              disabled={
+                                deletingId === assignment.id ||
+                                togglingId === assignment.id
+                              }
                             >
                               {deletingId === assignment.id
                                 ? 'Deleting...'

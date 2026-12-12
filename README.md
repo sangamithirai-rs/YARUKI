@@ -55,6 +55,7 @@ npm install
 
 1. Create a new Supabase project.
 2. Open the **SQL Editor** and run `supabase/schema.sql` to create the tables, Row Level Security policies and the private `study-materials` storage bucket.
+   - Existing projects that still use `timestamptz` for assignment due dates should run `supabase/assignment_due_dates.sql` once.
 3. Open **Project Settings → API** and copy your project URL and the public `anon` key.
 
 ### 4. Configure environment variables
