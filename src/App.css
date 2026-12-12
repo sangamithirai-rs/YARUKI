@@ -2917,6 +2917,87 @@
   padding-bottom: 56px;
 }
 
+.assignments-header-actions,
+.assignment-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.assignment-subtask-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.assignment-subtask-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  gap: 8px;
+}
+
+.assignment-subtask-input input {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.assignment-subtask-input button,
+.assignment-subtask-delete {
+  min-height: 38px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.assignment-subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.assignment-subtask {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+}
+
+.assignment-subtask > button:first-child {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-success);
+  cursor: pointer;
+}
+
+.assignment-subtask > button.completed {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.assignment-subtask span.completed {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
 .assignments-load-error {
   display: flex;
   align-items: center;
@@ -5069,6 +5150,20 @@
 @media (max-width: 760px) {
   .assignments-controls {
     grid-template-columns: 1fr;
+  }
+
+  .assignments-header-actions {
+    width: 100%;
+  }
+
+  .assignment-export-actions {
+    width: 100%;
+  }
+
+  .assignment-actions button,
+  .assignment-filters button,
+  .assignment-quick-dates button {
+    min-height: 40px;
   }
 }
 

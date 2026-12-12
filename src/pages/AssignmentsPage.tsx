@@ -4,24 +4,38 @@ import {
   deleteAssignment,
   getAssignments,
   updateAssignment,
+  getAssignmentSubtasks,
+  addAssignmentSubtask,
+  updateAssignmentSubtask,
+  deleteAssignmentSubtask,
 } from '../services/assignmentService'
-import type { Assignment } from '../services/assignmentService'
+import type { Assignment, AssignmentSubtask } from '../services/assignmentService'
 import { getSubjects } from '../services/subjectService'
 import type { Subject } from '../types/database'
 import { getErrorMessage } from '../lib/errors'
 import {
   dateKeyFromToday,
   daysFromToday,
-  parseDay,
   toDateKey,
 } from '../lib/dates'
 import { confirmDialog } from '../lib/confirm'
+import {
+  buildGroups,
+  formatDueDate,
+  getDueLabel,
+  getDays,
+  isOverdue,
+  sortAssignments,
+  type AssignmentFilter,
+  type AssignmentSort,
+} from '../lib/assignmentUtils'
+import {
+  exportAssignmentsCsv,
+  exportAssignmentsPdf,
+} from '../services/exportService'
 
 const MAX_TITLE_LENGTH = 100
 const MAX_DESCRIPTION_LENGTH = 1000
-
-type AssignmentFilter = 'all' | 'pending' | 'overdue' | 'completed'
-type AssignmentSort = 'due-asc' | 'due-desc' | 'title' | 'newest'
 
 type AssignmentFormSnapshot = {
   title: string
@@ -29,118 +43,6 @@ type AssignmentFormSnapshot = {
   dueDate: string
   subjectId: string
   completed: boolean
-}
-
-type AssignmentGroup = {
-  key: string
-  label: string
-  items: Assignment[]
-}
-
-function getDays(assignment: Assignment): number | null {
-  return assignment.due_date ? daysFromToday(assignment.due_date) : null
-}
-
-function isOverdue(assignment: Assignment): boolean {
-  const days = getDays(assignment)
-
-  return !assignment.completed && days !== null && days < 0
-}
-
-function formatDueDate(date: string | null): string {
-  if (!date) return 'No due date'
-
-  return parseDay(date).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
-function getDueLabel(assignment: Assignment): string {
-  if (assignment.completed) return 'Completed'
-
-  const days = getDays(assignment)
-
-  if (days === null) return 'No due date'
-
-  if (days < 0) {
-    const late = Math.abs(days)
-
-    return `${late} ${late === 1 ? 'day' : 'days'} overdue`
-  }
-
-  if (days === 0) return 'Due today'
-  if (days === 1) return 'Due tomorrow'
-
-  return `${days} days left`
-}
-
-// Earliest due date first; assignments without a date go last.
-function byDueDate(a: Assignment, b: Assignment): number {
-  if (!a.due_date && !b.due_date) return 0
-  if (!a.due_date) return 1
-  if (!b.due_date) return -1
-
-  return toDateKey(a.due_date).localeCompare(toDateKey(b.due_date))
-}
-
-function buildGroups(items: Assignment[]): AssignmentGroup[] {
-  const pending = items.filter((assignment) => !assignment.completed)
-
-  const overdue = pending.filter(isOverdue).sort(byDueDate)
-
-  const soon = pending
-    .filter((assignment) => {
-      const days = getDays(assignment)
-
-      return days !== null && days >= 0 && days <= 7
-    })
-    .sort(byDueDate)
-
-  const later = pending
-    .filter((assignment) => {
-      const days = getDays(assignment)
-
-      return days !== null && days > 7
-    })
-    .sort(byDueDate)
-
-  const undated = pending.filter((assignment) => !assignment.due_date)
-
-  const done = items
-    .filter((assignment) => assignment.completed)
-    .sort((a, b) => byDueDate(b, a))
-
-  return [
-    { key: 'overdue', label: 'Overdue', items: overdue },
-    { key: 'soon', label: 'Due in the next 7 days', items: soon },
-    { key: 'later', label: 'Later', items: later },
-    { key: 'undated', label: 'No due date', items: undated },
-    { key: 'done', label: 'Completed', items: done },
-  ].filter((group) => group.items.length > 0)
-}
-
-function sortAssignments(
-  items: Assignment[],
-  sortMode: AssignmentSort
-): Assignment[] {
-  return [...items].sort((a, b) => {
-    if (sortMode === 'title') {
-      return a.title.localeCompare(b.title)
-    }
-
-    if (sortMode === 'newest') {
-      return b.created_at.localeCompare(a.created_at)
-    }
-
-    if (!a.due_date && !b.due_date) return 0
-    if (!a.due_date) return 1
-    if (!b.due_date) return -1
-
-    const comparison = byDueDate(a, b)
-    return sortMode === 'due-desc' ? -comparison : comparison
-  })
 }
 
 function AssignmentsPage() {
@@ -166,6 +68,12 @@ function AssignmentsPage() {
   const [completed, setCompleted] = useState(false)
   const [formSnapshot, setFormSnapshot] =
     useState<AssignmentFormSnapshot | null>(null)
+  const [subtasks, setSubtasks] = useState<AssignmentSubtask[]>([])
+  const [subtaskDrafts, setSubtaskDrafts] = useState<string[]>([])
+  const [notificationStatus, setNotificationStatus] =
+    useState<NotificationPermission>(
+      'Notification' in window ? Notification.permission : 'denied'
+    )
 
   const [filter, setFilter] = useState<AssignmentFilter>('all')
   const [search, setSearch] = useState('')
@@ -199,16 +107,39 @@ function AssignmentsPage() {
           getAssignments(),
           getSubjects(),
         ])
+        const subtaskData = await getAssignmentSubtasks(
+          assignmentData.map((assignment) => assignment.id)
+        )
 
         if (isMounted) {
           setAssignments(assignmentData)
           setSubjects(subjectData)
+          setSubtasks(subtaskData)
+          window.localStorage.setItem(
+            'yaruki.assignments.cache',
+            JSON.stringify({ assignments: assignmentData, subjects: subjectData, subtasks: subtaskData })
+          )
         }
       } catch (err) {
         if (isMounted) {
-          setLoadError(
-            getErrorMessage(err, 'Unable to load assignments.')
-          )
+          const cached = window.localStorage.getItem('yaruki.assignments.cache')
+          if (cached) {
+            try {
+              const parsed = JSON.parse(cached) as {
+                assignments: Assignment[]
+                subjects: Subject[]
+                subtasks: AssignmentSubtask[]
+              }
+              setAssignments(parsed.assignments)
+              setSubjects(parsed.subjects)
+              setSubtasks(parsed.subtasks)
+              setError('You are offline. Showing saved assignments.')
+            } catch {
+              setLoadError(getErrorMessage(err, 'Unable to load assignments.'))
+            }
+          } else {
+            setLoadError(getErrorMessage(err, 'Unable to load assignments.'))
+          }
         }
       } finally {
         if (isMounted) {
@@ -256,6 +187,83 @@ function AssignmentsPage() {
   }, [sortMode])
 
   useEffect(() => {
+    async function syncOfflineQueue() {
+      if (!navigator.onLine) return
+
+      const rawQueue = window.localStorage.getItem('yaruki.assignments.queue')
+      if (!rawQueue) return
+
+      const queue = JSON.parse(rawQueue) as Array<
+        | { type: 'toggle'; id: string; completed: boolean }
+        | { type: 'delete'; id: string }
+      >
+      const remaining: typeof queue = []
+
+      for (const item of queue) {
+        try {
+          if (item.type === 'toggle') {
+            await updateAssignment(item.id, { completed: item.completed })
+          } else {
+            await deleteAssignment(item.id)
+          }
+        } catch {
+          remaining.push(item)
+        }
+      }
+
+      if (remaining.length > 0) {
+        window.localStorage.setItem(
+          'yaruki.assignments.queue',
+          JSON.stringify(remaining)
+        )
+      } else {
+        window.localStorage.removeItem('yaruki.assignments.queue')
+      }
+    }
+
+    void syncOfflineQueue()
+  }, [])
+
+  useEffect(() => {
+    if (notificationStatus !== 'granted') return
+
+    const dueSoon = assignments.filter((assignment) => {
+      if (assignment.completed || !assignment.due_date) return false
+      const days = daysFromToday(assignment.due_date)
+      return days >= 0 && days <= 1
+    })
+    if (dueSoon.length === 0) return
+
+    const today = dateKeyFromToday()
+    const notifiedKey = `yaruki.assignments.reminded.${today}`
+    if (window.localStorage.getItem(notifiedKey)) return
+
+    for (const assignment of dueSoon.slice(0, 3)) {
+      new Notification(
+        assignment.due_date &&
+          daysFromToday(assignment.due_date) === 0
+          ? 'Assignment due today'
+          : 'Assignment due tomorrow',
+        { body: assignment.title }
+      )
+    }
+    window.localStorage.setItem(notifiedKey, 'true')
+  }, [assignments, notificationStatus])
+
+  async function enableAssignmentReminders() {
+    if (!('Notification' in window)) {
+      setError('Browser notifications are not supported on this device.')
+      return
+    }
+
+    const permission = await Notification.requestPermission()
+    setNotificationStatus(permission)
+    if (permission !== 'granted') {
+      setError('Assignment reminders are not enabled.')
+    }
+  }
+
+  useEffect(() => {
     if (!formDirty) return
 
     function handleBeforeUnload(event: BeforeUnloadEvent) {
@@ -275,6 +283,7 @@ function AssignmentsPage() {
     setCompleted(false)
     setEditingAssignment(null)
     setFormSnapshot(null)
+    setSubtaskDrafts([])
     setShowForm(false)
   }
 
@@ -313,6 +322,7 @@ function AssignmentsPage() {
     setCompleted(snapshot.completed)
     setEditingAssignment(null)
     setFormSnapshot(snapshot)
+    setSubtaskDrafts([])
     setError('')
     setShowForm(true)
   }
@@ -332,6 +342,7 @@ function AssignmentsPage() {
     setSubjectId(snapshot.subjectId)
     setCompleted(snapshot.completed)
     setFormSnapshot(snapshot)
+    setSubtaskDrafts([])
     setError('')
     setShowForm(true)
   }
@@ -377,6 +388,10 @@ function AssignmentsPage() {
             assignment.id === updated.id ? updated : assignment
           )
         )
+        for (const title of subtaskDrafts.map((item) => item.trim()).filter(Boolean)) {
+          const subtask = await addAssignmentSubtask(updated.id, title)
+          setSubtasks((current) => [...current, subtask])
+        }
       } else {
         const created = await addAssignment(
           trimmedTitle,
@@ -387,6 +402,10 @@ function AssignmentsPage() {
         )
 
         setAssignments((current) => [...current, created])
+        for (const title of subtaskDrafts.map((item) => item.trim()).filter(Boolean)) {
+          const subtask = await addAssignmentSubtask(created.id, title)
+          setSubtasks((current) => [...current, subtask])
+        }
       }
 
       resetForm()
@@ -423,14 +442,35 @@ function AssignmentsPage() {
         current.map((item) => (item.id === updated.id ? updated : item))
       )
     } catch (err) {
-      setAssignments((current) =>
-        current.map((item) =>
-          item.id === assignment.id
-            ? { ...item, completed: previousCompleted }
-            : item
+      if (!navigator.onLine) {
+        const rawQueue =
+          window.localStorage.getItem('yaruki.assignments.queue')
+        const queue = rawQueue
+          ? (JSON.parse(rawQueue) as Array<
+              | { type: 'toggle'; id: string; completed: boolean }
+              | { type: 'delete'; id: string }
+            >)
+          : []
+        queue.push({
+          type: 'toggle',
+          id: assignment.id,
+          completed: optimisticAssignment.completed,
+        })
+        window.localStorage.setItem(
+          'yaruki.assignments.queue',
+          JSON.stringify(queue)
         )
-      )
-      setError(getErrorMessage(err, 'Unable to update assignment status.'))
+        setError('Updated offline. Changes will sync when you reconnect.')
+      } else {
+        setAssignments((current) =>
+          current.map((item) =>
+            item.id === assignment.id
+              ? { ...item, completed: previousCompleted }
+              : item
+          )
+        )
+        setError(getErrorMessage(err, 'Unable to update assignment status.'))
+      }
     } finally {
       setTogglingId(null)
     }
@@ -454,11 +494,28 @@ function AssignmentsPage() {
 
       await deleteAssignment(assignment.id)
     } catch (err) {
-      setAssignments((current) => {
-        if (current.some((item) => item.id === assignment.id)) return current
-        return [...current, assignment]
-      })
-      setError(getErrorMessage(err, 'Unable to delete assignment.'))
+      if (!navigator.onLine) {
+        const rawQueue =
+          window.localStorage.getItem('yaruki.assignments.queue')
+        const queue = rawQueue
+          ? (JSON.parse(rawQueue) as Array<
+              | { type: 'toggle'; id: string; completed: boolean }
+              | { type: 'delete'; id: string }
+            >)
+          : []
+        queue.push({ type: 'delete', id: assignment.id })
+        window.localStorage.setItem(
+          'yaruki.assignments.queue',
+          JSON.stringify(queue)
+        )
+        setError('Deleted offline. Changes will sync when you reconnect.')
+      } else {
+        setAssignments((current) => {
+          if (current.some((item) => item.id === assignment.id)) return current
+          return [...current, assignment]
+        })
+        setError(getErrorMessage(err, 'Unable to delete assignment.'))
+      }
     } finally {
       setDeletingId(null)
     }
@@ -527,6 +584,44 @@ function AssignmentsPage() {
     setSubjectFilter('')
   }
 
+  async function handleToggleSubtask(subtask: AssignmentSubtask) {
+    try {
+      setError('')
+      setSubtasks((current) =>
+        current.map((item) =>
+          item.id === subtask.id
+            ? { ...item, completed: !item.completed }
+            : item
+        )
+      )
+      await updateAssignmentSubtask(subtask.id, {
+        completed: !subtask.completed,
+      })
+    } catch (err) {
+      setSubtasks((current) =>
+        current.map((item) =>
+          item.id === subtask.id
+            ? { ...item, completed: subtask.completed }
+            : item
+        )
+      )
+      setError(getErrorMessage(err, 'Unable to update subtask.'))
+    }
+  }
+
+  async function handleDeleteSubtask(subtask: AssignmentSubtask) {
+    try {
+      setError('')
+      setSubtasks((current) =>
+        current.filter((item) => item.id !== subtask.id)
+      )
+      await deleteAssignmentSubtask(subtask.id)
+    } catch (err) {
+      setSubtasks((current) => [...current, subtask])
+      setError(getErrorMessage(err, 'Unable to delete subtask.'))
+    }
+  }
+
   const dueDays = dueDate ? daysFromToday(dueDate) : null
 
   const filterOptions: { value: AssignmentFilter; label: string; count: number }[] = [
@@ -547,13 +642,24 @@ function AssignmentsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="page-primary-button"
-          onClick={openAddForm}
-        >
-          <span>+</span> Add assignment
-        </button>
+        <div className="assignments-header-actions">
+          {notificationStatus !== 'granted' && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void enableAssignmentReminders()}
+            >
+              Enable reminders
+            </button>
+          )}
+          <button
+            type="button"
+            className="page-primary-button"
+            onClick={openAddForm}
+          >
+            <span>+</span> Add assignment
+          </button>
+        </div>
       </header>
 
       {error && (
@@ -756,6 +862,50 @@ function AssignmentsPage() {
                   {description.length}/{MAX_DESCRIPTION_LENGTH}
                 </p>
               </div>
+
+              <div className="form-field form-field-wide">
+                <label htmlFor="assignment-subtask">Subtasks (optional)</label>
+                <div className="assignment-subtask-inputs">
+                  {subtaskDrafts.map((value, index) => (
+                    <div className="assignment-subtask-input" key={index}>
+                      <input
+                        id={index === 0 ? 'assignment-subtask' : undefined}
+                        type="text"
+                        value={value}
+                        placeholder={`Subtask ${index + 1}`}
+                        onChange={(event) => {
+                          const next = [...subtaskDrafts]
+                          next[index] = event.target.value
+                          setSubtaskDrafts(next)
+                        }}
+                        disabled={saving}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSubtaskDrafts((current) =>
+                            current.filter((_, itemIndex) => itemIndex !== index)
+                          )
+                        }
+                        disabled={saving}
+                        aria-label={`Remove subtask ${index + 1}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() =>
+                      setSubtaskDrafts((current) => [...current, ''])
+                    }
+                    disabled={saving}
+                  >
+                    + Add subtask
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="subject-form-actions">
@@ -814,6 +964,29 @@ function AssignmentsPage() {
               </button>
             ))}
           </div>
+
+          {filteredAssignments.length > 0 && (
+            <div className="assignment-export-actions" aria-label="Export assignments">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() =>
+                  exportAssignmentsCsv(filteredAssignments, subjects)
+                }
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() =>
+                  void exportAssignmentsPdf(filteredAssignments, subjects)
+                }
+              >
+                Export PDF
+              </button>
+            </div>
+          )}
         </div>
 
         {!loading && assignments.length > 0 && (
@@ -964,6 +1137,58 @@ function AssignmentsPage() {
                           <p className="assignment-description">
                             {assignment.description}
                           </p>
+                        )}
+
+                        {subtasks.some(
+                          (subtask) =>
+                            subtask.assignment_id === assignment.id
+                        ) && (
+                          <div className="assignment-subtasks">
+                            {subtasks
+                              .filter(
+                                (subtask) =>
+                                  subtask.assignment_id === assignment.id
+                              )
+                              .map((subtask) => (
+                                <div
+                                  className="assignment-subtask"
+                                  key={subtask.id}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleSubtask(subtask)}
+                                    aria-pressed={subtask.completed}
+                                    aria-label={
+                                      subtask.completed
+                                        ? `Mark ${subtask.title} pending`
+                                        : `Mark ${subtask.title} complete`
+                                    }
+                                    className={
+                                      subtask.completed ? 'completed' : ''
+                                    }
+                                  >
+                                    {subtask.completed ? '✓' : ''}
+                                  </button>
+                                  <span
+                                    className={
+                                      subtask.completed ? 'completed' : ''
+                                    }
+                                  >
+                                    {subtask.title}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className="assignment-subtask-delete"
+                                    onClick={() =>
+                                      handleDeleteSubtask(subtask)
+                                    }
+                                    aria-label={`Delete subtask ${subtask.title}`}
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))}
+                          </div>
                         )}
 
                         <div className="assignment-card-footer">
