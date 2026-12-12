@@ -171,34 +171,6 @@
   gap: 10px;
 }
 
-/* ---------- Header theme button ---------- */
-
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-left: 12px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.theme-toggle:hover {
-  background: var(--color-accent-soft);
-}
-
-.theme-toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /* ---------- Sign-in forms ---------- */
 
 .auth-password-field {
@@ -294,8 +266,4 @@
     flex: 1 1 140px;
   }
 
-  .theme-toggle {
-    width: 44px;
-    height: 44px;
-  }
 }

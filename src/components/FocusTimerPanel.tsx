@@ -144,6 +144,18 @@ export default function FocusTimerPanel({
           </div>
         )}
 
+        {variant === 'focus-page' && (
+          <div className="focus-panel-header">
+            <div>
+              <p className="page-eyebrow">YOUR NEXT SESSION</p>
+              <h2>Set an intention</h2>
+              <p className="focus-panel-description">
+                Choose a topic and length that feel manageable.
+              </p>
+            </div>
+          </div>
+        )}
+
         {notice && <p className="focus-notice">{notice}</p>}
 
         <form
@@ -230,7 +242,7 @@ export default function FocusTimerPanel({
       }`}
       aria-label="Focus timer"
     >
-      {(variant === 'default' || finished) && (
+      {(variant === 'default' || variant === 'focus-page' || finished) && (
         <div className="focus-panel-header">
           <div>
             <p className="page-eyebrow">

@@ -3737,9 +3737,9 @@
 .materials-summary-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 150px;
-  padding: 28px;
+  gap: 8px;
+  min-height: 112px;
+  padding: 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -3979,7 +3979,8 @@
   }
 
   .materials-summary-card {
-    padding: 22px;
+    min-height: 104px;
+    padding: 14px;
   }
 
   .materials-form-grid,
@@ -5423,7 +5424,8 @@
 /* Materials: 3-card overview, 3-field toolbar, file-type colours */
 
 .materials-overview-3 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
 }
 
 .materials-toolbar-3 {
@@ -5469,10 +5471,16 @@
 
 @media (max-width: 760px) {
   .materials-overview-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .materials-toolbar-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .materials-overview-3 {
     grid-template-columns: 1fr;
   }
 }

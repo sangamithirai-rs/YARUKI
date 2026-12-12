@@ -1,5 +1,4 @@
 import AppIcon from './AppIcon'
-import ThemeToggle from './ThemeToggle'
 
 type WorkspaceTopBarProps = {
   activePage: string
@@ -55,7 +54,6 @@ export default function WorkspaceTopBar({
           <small>{email?.split('@')[0] || 'Student'}</small>
         </div>
 
-        <ThemeToggle />
       </div>
     </header>
   )

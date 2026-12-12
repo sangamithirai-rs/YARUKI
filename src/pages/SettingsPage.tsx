@@ -17,23 +17,12 @@ import {
   setPreferences,
   usePreferences,
 } from '../lib/preferences'
-import {
-  setThemePreference,
-  useThemePreference,
-  type ThemePreference,
-} from '../lib/theme'
 import '../settingsAnalytics.css'
 
 const MAX_NAME_LENGTH = 80
 const MIN_PASSWORD_LENGTH = 8
 
 type Notice = { kind: 'success' | 'error'; text: string } | null
-
-const THEMES: { value: ThemePreference; label: string; hint: string }[] = [
-  { value: 'light', label: 'Light', hint: 'Warm and bright' },
-  { value: 'dark', label: 'Dark', hint: 'Easy on the eyes' },
-  { value: 'system', label: 'System', hint: 'Match your device' },
-]
 
 function formatHours(minutes: number): string {
   return minutes > 0 ? String(Number((minutes / 60).toFixed(2))) : ''
@@ -63,7 +52,6 @@ function NoticeLine({ notice }: { notice: Notice }) {
 }
 
 export default function SettingsPage() {
-  const theme = useThemePreference()
   const preferences = usePreferences()
 
   const [user, setUser] = useState<User | null>(null)
@@ -368,35 +356,6 @@ export default function SettingsPage() {
           </form>
 
           <NoticeLine notice={nameNotice} />
-        </div>
-      </section>
-
-      <section className="settings-section">
-        <div className="settings-section-heading">
-          <div>
-            <h2>Appearance</h2>
-            <p>Choose how YARUKI looks. This applies on this device.</p>
-          </div>
-        </div>
-
-        <div className="settings-card">
-          <div className="theme-options" role="radiogroup" aria-label="Theme">
-            {THEMES.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={theme === option.value}
-                className={`theme-option ${
-                  theme === option.value ? 'active' : ''
-                }`}
-                onClick={() => setThemePreference(option.value)}
-              >
-                <strong>{option.label}</strong>
-                <span>{option.hint}</span>
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
