@@ -16,6 +16,7 @@ import { dateKeyFromToday } from '../lib/dates'
 import { getErrorMessage } from '../lib/errors'
 import { usePreferences } from '../lib/preferences'
 import { confirmDialog } from '../lib/confirm'
+import AppIcon from './AppIcon'
 import '../focusTimer.css'
 
 const PRESETS = [15, 25, 45, 60]
@@ -24,11 +25,13 @@ const MAX_TOPIC_LENGTH = 120
 interface FocusTimerPanelProps {
   subjects: Subject[]
   onSaved: (session: StudySession) => void
+  variant?: 'default' | 'focus-page'
 }
 
 export default function FocusTimerPanel({
   subjects,
   onSaved,
+  variant = 'default',
 }: FocusTimerPanelProps) {
   const timer = useFocusTimer()
 
@@ -126,17 +129,29 @@ export default function FocusTimerPanel({
 
   if (timer.status === 'idle') {
     return (
-      <section className="focus-panel" aria-label="Focus timer">
-        <div className="focus-panel-header">
-          <div>
-            <p className="page-eyebrow">STAY IN THE ZONE</p>
-            <h2>Focus timer</h2>
+      <section
+        className={`focus-panel ${
+          variant === 'focus-page' ? 'focus-panel-focus-page' : ''
+        }`}
+        aria-label="Focus timer"
+      >
+        {variant === 'default' && (
+          <div className="focus-panel-header">
+            <div>
+              <p className="page-eyebrow">STAY IN THE ZONE</p>
+              <h2>Focus timer</h2>
+            </div>
           </div>
-        </div>
+        )}
 
         {notice && <p className="focus-notice">{notice}</p>}
 
-        <form className="focus-start-form" onSubmit={handleStart}>
+        <form
+          className={`focus-start-form ${
+            variant === 'focus-page' ? 'focus-start-form-focus-page' : ''
+          }`}
+          onSubmit={handleStart}
+        >
           <div className="form-field">
             <label htmlFor="focus-topic">What will you study?</label>
             <input
@@ -177,11 +192,15 @@ export default function FocusTimerPanel({
               onChange={(event) => setMinutes(event.target.value)}
             />
 
-            <div className="assignment-quick-dates">
+            <div className="assignment-quick-dates focus-length-presets">
               {PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
+                  className={
+                    minutes === String(preset) ? 'is-selected' : undefined
+                  }
+                  aria-pressed={minutes === String(preset)}
                   onClick={() => setMinutes(String(preset))}
                 >
                   {preset} min
@@ -206,86 +225,139 @@ export default function FocusTimerPanel({
     <section
       className={`focus-panel focus-panel-active ${
         finished ? 'focus-panel-finished' : ''
+      } ${
+        variant === 'focus-page' ? 'focus-panel-focus-page' : ''
       }`}
       aria-label="Focus timer"
     >
-      <div className="focus-panel-header">
-        <div>
-          <p className="page-eyebrow">
-            {finished
-              ? "TIME'S UP"
-              : timer.status === 'paused'
-                ? 'PAUSED'
-                : 'FOCUSING'}
-          </p>
-          <h2>{timer.topic || 'Focus session'}</h2>
-          {subjectName && <p className="focus-subject">{subjectName}</p>}
+      {(variant === 'default' || finished) && (
+        <div className="focus-panel-header">
+          <div>
+            <p className="page-eyebrow">
+              {finished
+                ? "TIME'S UP"
+                : timer.status === 'paused'
+                  ? 'PAUSED'
+                  : 'FOCUSING'}
+            </p>
+            <h2>{timer.topic || 'Focus session'}</h2>
+            {subjectName && <p className="focus-subject">{subjectName}</p>}
+          </div>
         </div>
-      </div>
+      )}
 
-      <p className="focus-clock" role="timer" aria-live="off">
-        {finished ? '00:00' : formatClock(timer.remainingMs)}
-      </p>
+      {variant === 'focus-page' ? (
+        <div className="focus-clock-wrap">
+          <AppIcon name="hourglass" className="focus-hourglass" />
+          <p className="focus-clock" role="timer" aria-live="off">
+            {finished ? '00:00' : formatClock(timer.remainingMs)}
+          </p>
+        </div>
+      ) : (
+        <p className="focus-clock" role="timer" aria-live="off">
+          {finished ? '00:00' : formatClock(timer.remainingMs)}
+        </p>
+      )}
 
-      <div className="focus-progress" aria-hidden="true">
-        <span style={{ width: `${finished ? 100 : progress}%` }} />
-      </div>
+      {(variant === 'default' || finished) && (
+        <>
+          <div className="focus-progress" aria-hidden="true">
+            <span style={{ width: `${finished ? 100 : progress}%` }} />
+          </div>
 
-      <p className="focus-hint">
-        {finished
-          ? `Great work. You focused for ${Math.round(timer.targetMs / 60_000)} minutes.`
-          : `${elapsedMinutes} of ${Math.round(timer.targetMs / 60_000)} min done. You can leave this page; the timer keeps running.`}
-      </p>
+          <p className="focus-hint">
+            {finished
+              ? `Great work. You focused for ${Math.round(timer.targetMs / 60_000)} minutes.`
+              : `${elapsedMinutes} of ${Math.round(timer.targetMs / 60_000)} min done. You can leave this page; the timer keeps running.`}
+          </p>
+        </>
+      )}
 
       {error && <p className="page-error">{error}</p>}
 
-      <div className="focus-actions">
-        {!finished &&
-          (timer.status === 'paused' ? (
+      {variant === 'focus-page' && !finished ? (
+        <div className="focus-actions focus-page-actions">
+          {timer.status === 'paused' ? (
             <button
               type="button"
-              className="page-primary-button"
+              className="focus-page-pause"
               onClick={resumeFocusTimer}
             >
-              ▶ Resume
+              Resume
             </button>
           ) : (
             <button
               type="button"
-              className="secondary-button"
+              className="focus-page-pause"
               onClick={pauseFocusTimer}
             >
-              ⏸ Pause
+              Pause
             </button>
-          ))}
+          )}
+          <button
+            type="button"
+            className="focus-page-end"
+            onClick={() => {
+              if (canSave) {
+                void handleSave()
+              } else {
+                void handleDiscard()
+              }
+            }}
+            disabled={saving}
+          >
+            End
+          </button>
+        </div>
+      ) : (
+        <div className="focus-actions">
+          {!finished &&
+            (timer.status === 'paused' ? (
+              <button
+                type="button"
+                className="page-primary-button"
+                onClick={resumeFocusTimer}
+              >
+                ▶ Resume
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={pauseFocusTimer}
+              >
+                ⏸ Pause
+              </button>
+            ))}
 
-        <button
-          type="button"
-          className={finished ? 'page-primary-button' : 'secondary-button'}
-          onClick={handleSave}
-          disabled={saving || !canSave}
-          title={
-            canSave
-              ? undefined
-              : 'Study for at least a minute to save this session'
-          }
-        >
-          {saving
-            ? 'Saving…'
-            : finished
-              ? `Save ${Math.round(timer.targetMs / 60_000)}-minute session`
-              : 'Finish & save'}
-        </button>
+          <button
+            type="button"
+            className={finished ? 'page-primary-button' : 'secondary-button'}
+            onClick={handleSave}
+            disabled={saving || !canSave}
+            title={
+              canSave
+                ? undefined
+                : 'Study for at least a minute to save this session'
+            }
+          >
+            {saving
+              ? 'Saving…'
+              : finished
+                ? `Save ${Math.round(timer.targetMs / 60_000)}-minute session`
+                : 'Finish & save'}
+          </button>
 
-        <button
-          type="button"
-          className="secondary-button focus-discard"
-          onClick={handleDiscard}
-          disabled={saving}
-        >
-          Discard
-        </button>
-      </div>
+          <button
+            type="button"
+            className="secondary-button focus-discard"
+            onClick={handleDiscard}
+            disabled={saving}
+          >
+            Discard
+          </button>
+        </div>
+      )}
     </section>
   )
 }

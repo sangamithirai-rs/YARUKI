@@ -58,6 +58,12 @@ const EMPTY_DATA: DashboardData = {
   plans: [],
 }
 
+function sentenceCaseName(value: string): string {
+  const name = value.trim().toLowerCase()
+
+  return name ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : value
+}
+
 function summarize(data: DashboardData) {
   const { subjects, exams, assignments, sessions, marks, plans } = data
 
@@ -477,32 +483,34 @@ function DashboardPage() {
               className="dashboard-daybreak-scene"
             />
             <div className="dashboard-daybreak-content">
-              <div className="dashboard-daybreak-heading">
-                <div>
-                  <p className="panel-kicker">TODAY · {new Intl.DateTimeFormat(
-                    undefined,
-                    { weekday: 'long', month: 'short', day: 'numeric' }
-                  ).format(new Date())}</p>
-                  <h2>Your day</h2>
+              <div className="dashboard-daybreak-copy">
+                <div className="dashboard-daybreak-heading">
+                  <div>
+                    <p className="panel-kicker">TODAY · {new Intl.DateTimeFormat(
+                      undefined,
+                      { weekday: 'long', month: 'short', day: 'numeric' }
+                    ).format(new Date())}</p>
+                    <h2>Your day</h2>
+                  </div>
+                  <ProgressRing
+                    progress={dayProgress.progress}
+                    label="daily goal"
+                    valueText={`${Math.round(dayProgress.progress * 100)}%`}
+                    size={78}
+                  />
                 </div>
-                <ProgressRing
-                  progress={dayProgress.progress}
-                  label="daily goal"
-                  valueText={`${Math.round(dayProgress.progress * 100)}%`}
-                  size={78}
-                />
+                <p className="dashboard-daybreak-summary">
+                  {loading
+                    ? 'Loading your day…'
+                    : `You have ${todayItems.length} ${
+                        todayItems.length === 1 ? 'task' : 'tasks'
+                      } for today.`}
+                </p>
+                <p className="dashboard-daybreak-minutes">
+                  {formatDuration(dayProgress.studiedMinutes)} studied ·{' '}
+                  {formatDuration(Math.round(dayProgress.dailyGoalMinutes))} daily goal
+                </p>
               </div>
-              <p className="dashboard-daybreak-summary">
-                {loading
-                  ? 'Loading your day…'
-                  : `You have ${todayItems.length} ${
-                      todayItems.length === 1 ? 'task' : 'tasks'
-                    } for today.`}
-              </p>
-              <p className="dashboard-daybreak-minutes">
-                {formatDuration(dayProgress.studiedMinutes)} studied ·{' '}
-                {formatDuration(Math.round(dayProgress.dailyGoalMinutes))} daily goal
-              </p>
               <button
                 className="dark-action"
                 type="button"
@@ -589,7 +597,7 @@ function DashboardPage() {
 
                 {summary.subjectScores.slice(0, 4).map((item) => (
                   <div className="snapshot-row" key={item.id}>
-                    <span>{item.name}</span>
+                    <span>{sentenceCaseName(item.name)}</span>
                     <strong>{Math.round(item.percentage)}%</strong>
                   </div>
                 ))}

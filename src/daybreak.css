@@ -543,12 +543,34 @@ html.theme-dark body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
+}
+
+.dashboard-daybreak-copy {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 17px;
+}
+
+.dashboard-daybreak-copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: inherit;
   background: linear-gradient(
-    90deg,
-    rgba(34, 34, 58, 0.83) 0%,
-    rgba(34, 34, 58, 0.64) 48%,
-    rgba(34, 34, 58, 0.08) 100%
+    115deg,
+    rgba(41, 39, 37, 0.76) 0%,
+    rgba(41, 39, 37, 0.7) 66%,
+    rgba(41, 39, 37, 0.66) 100%
   );
+  box-shadow: 0 8px 24px rgba(41, 39, 37, 0.12);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
 }
 
 .dashboard-daybreak-content,
@@ -575,9 +597,9 @@ html.theme-dark body {
 }
 
 .dashboard-daybreak-heading .panel-kicker {
-  color: #ffe2cc;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.07em;
 }
 
 .dashboard-daybreak-heading h2 {
@@ -607,12 +629,12 @@ html.theme-dark body {
 }
 
 .dashboard-daybreak-panel .progress-ring-copy strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .dashboard-daybreak-panel .progress-ring-copy small {
   color: rgba(255, 255, 255, 0.88);
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .dashboard-daybreak-summary {
@@ -627,7 +649,7 @@ html.theme-dark body {
 .dashboard-daybreak-minutes {
   margin: 7px 0 0;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -639,18 +661,19 @@ html.theme-dark body {
 
 .dashboard-daybreak-details {
   display: flex;
+  align-self: stretch;
   flex-direction: column;
-  gap: 12px;
+  gap: 15px;
   padding: 17px;
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.93);
+  background: rgba(255, 255, 255, 0.97);
   color: #292725;
   box-shadow: 0 8px 22px rgba(34, 34, 58, 0.1);
 }
 
 .dashboard-daybreak-details section + section {
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid rgba(41, 39, 37, 0.12);
 }
 
@@ -675,7 +698,7 @@ html.theme-dark body {
   display: block;
   margin: 5px 0 0;
   color: #514c48;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -693,7 +716,7 @@ html.theme-dark body {
   flex-direction: column;
   gap: 2px;
   color: #292725;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -704,7 +727,7 @@ html.theme-dark body {
 
 .dashboard-daybreak-plans li small {
   color: #514c48;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -746,7 +769,7 @@ html.theme-dark body {
 
 .dashboard-marks-panel .snapshot-row span {
   color: #48433f;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1391,6 +1414,8 @@ html.theme-dark body {
 }
 
 .focus-page-overlay {
+  position: relative;
+  z-index: 1;
   width: min(100%, 640px);
   justify-self: center;
   padding: clamp(22px, 4vw, 44px);
@@ -1418,7 +1443,27 @@ html.theme-dark body {
 }
 
 .focus-page-summary {
+  margin: 12px 0 0;
   color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.focus-day-progress {
+  width: min(100%, 420px);
+  height: 5px;
+  margin: 9px 0 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.focus-day-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #5fcf80;
+  transition: width 400ms ease;
 }
 
 .focus-page .focus-panel {
@@ -1437,7 +1482,178 @@ html.theme-dark body {
 
 .focus-page .focus-panel input,
 .focus-page .focus-panel select {
+  min-height: 44px;
+  border-color: rgba(255, 255, 255, 0.44);
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.96);
+  color: #292725;
+  font-size: 14px;
+}
+
+.focus-page .focus-start-form .form-field label {
+  color: #fff;
+  font-size: 14px;
+}
+
+.focus-page .focus-start-form {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(145px, 0.8fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.focus-page .focus-length-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.focus-page .focus-length-presets button {
+  min-width: 62px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.focus-page .focus-length-presets button:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.focus-page .focus-length-presets button.is-selected {
+  border-color: #fff;
+  background: #fff;
+  color: #292725;
+}
+
+.focus-page .focus-length-presets button:focus-visible {
+  outline: 3px solid rgba(255, 218, 189, 0.8);
+  outline-offset: 2px;
+}
+
+.focus-page .focus-start {
+  min-height: 46px;
+  justify-self: stretch;
+  border-color: #fff;
+  background: #fff;
+  color: #292725;
+  font-size: 15px;
+}
+
+.focus-page .focus-start:hover:not(:disabled) {
+  border-color: #ffe4d5;
+  background: #ffe4d5;
+  color: #292725;
+}
+
+.focus-page .focus-panel-focus-page .focus-panel-header {
+  margin-bottom: 12px;
+}
+
+.focus-page .focus-panel-focus-page .focus-panel-header h2 {
+  color: #fff;
+}
+
+.focus-page .focus-clock-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px 0 14px;
+}
+
+.focus-page .focus-hourglass {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  color: #ffe4d5;
+}
+
+.focus-page .focus-clock-wrap .focus-clock {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(72px, 12vw, 112px);
+  line-height: 1;
+}
+
+.focus-page .focus-page-actions {
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.focus-page .focus-page-actions button {
+  min-width: 120px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #292725;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.focus-page .focus-page-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #ffe4d5;
+  background: #ffe4d5;
+}
+
+.focus-page .focus-page-actions button:focus-visible,
+.focus-text-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.focus-page .focus-page-actions button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.focus-text-toggle {
+  position: absolute;
+  right: 50%;
+  bottom: 20px;
+  z-index: 3;
+  min-width: 64px;
+  min-height: 40px;
+  transform: translateX(50%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  background: rgba(41, 39, 37, 0.48);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.focus-text-toggle:hover,
+.focus-text-toggle[aria-pressed="true"] {
+  background: rgba(41, 39, 37, 0.72);
+}
+
+.focus-page-text-only .focus-page-overlay {
+  display: none;
 }
 
 .mobile-tabbar {
@@ -1689,6 +1905,14 @@ html.theme-dark .marks-page .marks-target-result {
     padding: 18px;
   }
 
+  .focus-page .focus-start-form {
+    grid-template-columns: 1fr;
+  }
+
+  .focus-text-toggle {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
   .dashboard-daybreak-panel {
     grid-template-columns: minmax(0, 1fr) minmax(205px, 0.82fr);
     min-height: 320px;
@@ -1759,6 +1983,28 @@ html.theme-dark .marks-page .marks-target-result {
 
   .focus-page {
     padding: 10px;
+  }
+
+  .focus-page-overlay {
+    padding: 22px 16px 28px;
+  }
+
+  .focus-page .focus-clock-wrap {
+    gap: 10px;
+  }
+
+  .focus-page .focus-hourglass {
+    width: 28px;
+    height: 28px;
+  }
+
+  .focus-page .focus-clock-wrap .focus-clock {
+    font-size: clamp(58px, 16vw, 82px);
+  }
+
+  .focus-page .focus-page-actions button {
+    min-width: 108px;
+    min-height: 44px;
   }
 }
 

@@ -16,6 +16,7 @@ export type AppIconName =
   | 'moon'
   | 'sun'
   | 'close'
+  | 'hourglass'
 
 const paths: Record<AppIconName, string> = {
   dashboard: 'M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6',
@@ -33,6 +34,7 @@ const paths: Record<AppIconName, string> = {
   moon: 'M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z',
   sun: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   close: 'm6 6 12 12M18 6 6 18',
+  hourglass: 'M6 3h12M6 21h12M7 3c0 4.5 2 6.5 5 9 3-2.5 5-4.5 5-9M7 21c0-4.5 2-6.5 5-9 3 2.5 5 4.5 5 9',
 }
 
 export default function AppIcon({

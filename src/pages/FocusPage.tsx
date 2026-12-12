@@ -12,6 +12,7 @@ import { getDayProgress } from '../lib/dayProgress'
 
 export default function FocusPage() {
   const preferences = usePreferences()
+  const [textOnly, setTextOnly] = useState(false)
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [sessions, setSessions] = useState<StudySession[]>([])
   const [assignments, setAssignments] = useState<Assignment[]>([])
@@ -40,9 +41,10 @@ export default function FocusPage() {
     assignments,
     preferences.weeklyGoalMinutes
   )
+  const progressPercent = Math.round(day.progress * 100)
 
   return (
-    <main className="focus-page">
+    <main className={`focus-page ${textOnly ? 'focus-page-text-only' : ''}`}>
       <DaybreakScene progress={day.progress} className="focus-page-scene" />
       <div className="focus-page-overlay">
         <p className="focus-page-handwritten">a little time for yourself</p>
@@ -51,14 +53,37 @@ export default function FocusPage() {
           {day.studiedMinutes} of {Math.round(day.dailyGoalMinutes)} minutes
           studied today
         </p>
+        <div
+          className="focus-day-progress"
+          role="progressbar"
+          aria-label="Today's study goal"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressPercent}
+          aria-valuetext={`${day.studiedMinutes} of ${Math.round(
+            day.dailyGoalMinutes
+          )} minutes`}
+        >
+          <span style={{ width: `${progressPercent}%` }} />
+        </div>
         {loadError && <p role="status">{loadError}</p>}
         <FocusTimerPanel
           subjects={subjects}
+          variant="focus-page"
           onSaved={(session) =>
             setSessions((current) => [...current, session])
           }
         />
       </div>
+      <button
+        type="button"
+        className="focus-text-toggle"
+        aria-label={textOnly ? 'Show focus controls' : 'Hide focus controls'}
+        aria-pressed={textOnly}
+        onClick={() => setTextOnly((current) => !current)}
+      >
+        text
+      </button>
     </main>
   )
 }
