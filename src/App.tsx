@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { clearAssignmentCache } from './lib/assignmentStorage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
@@ -30,6 +31,11 @@ function App() {
     } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setUser(session?.user ?? null)
+
+        // Covers every way of signing out, including an expired session.
+        if (event === 'SIGNED_OUT') {
+          clearAssignmentCache(window.localStorage)
+        }
 
         // Opening the emailed reset link signs the person in; hold them on
         // the "choose a new password" screen until they have set one.

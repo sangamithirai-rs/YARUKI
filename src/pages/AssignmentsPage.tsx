@@ -19,6 +19,8 @@ import {
   toDateKey,
 } from '../lib/dates'
 import { confirmDialog } from '../lib/confirm'
+import { supabase } from '../lib/supabase'
+import { cacheKey, queueKey } from '../lib/assignmentStorage'
 import {
   buildGroups,
   formatDueDate,
@@ -48,6 +50,12 @@ type AssignmentFormSnapshot = {
   dueDate: string
   subjectId: string
   completed: boolean
+}
+
+// Reads the saved login, so it also works offline.
+async function getUserId() {
+  const { data } = await supabase.auth.getSession()
+  return data.session?.user.id
 }
 
 function AssignmentsPage() {
@@ -123,14 +131,20 @@ function AssignmentsPage() {
           setAssignments(assignmentData)
           setSubjects(subjectData)
           setSubtasks(subtaskData)
-          window.localStorage.setItem(
-            'yaruki.assignments.cache',
-            JSON.stringify({ assignments: assignmentData, subjects: subjectData, subtasks: subtaskData })
-          )
+          const userId = await getUserId()
+          if (userId) {
+            window.localStorage.setItem(
+              cacheKey(userId),
+              JSON.stringify({ assignments: assignmentData, subjects: subjectData, subtasks: subtaskData })
+            )
+          }
         }
       } catch (err) {
         if (isMounted) {
-          const cached = window.localStorage.getItem('yaruki.assignments.cache')
+          const userId = await getUserId()
+          const cached = userId
+            ? window.localStorage.getItem(cacheKey(userId))
+            : null
           if (cached) {
             try {
               const parsed = JSON.parse(cached) as {
@@ -198,7 +212,10 @@ function AssignmentsPage() {
     async function syncOfflineQueue() {
       if (!navigator.onLine) return
 
-      const rawQueue = window.localStorage.getItem('yaruki.assignments.queue')
+      const userId = await getUserId()
+      if (!userId) return
+
+      const rawQueue = window.localStorage.getItem(queueKey(userId))
       if (!rawQueue) return
 
       const queue = JSON.parse(rawQueue) as Array<
@@ -221,11 +238,11 @@ function AssignmentsPage() {
 
       if (remaining.length > 0) {
         window.localStorage.setItem(
-          'yaruki.assignments.queue',
+          queueKey(userId),
           JSON.stringify(remaining)
         )
       } else {
-        window.localStorage.removeItem('yaruki.assignments.queue')
+        window.localStorage.removeItem(queueKey(userId))
       }
     }
 
@@ -479,9 +496,10 @@ function AssignmentsPage() {
         current.map((item) => (item.id === updated.id ? updated : item))
       )
     } catch (err) {
-      if (!navigator.onLine) {
+      const userId = await getUserId()
+      if (!navigator.onLine && userId) {
         const rawQueue =
-          window.localStorage.getItem('yaruki.assignments.queue')
+          window.localStorage.getItem(queueKey(userId))
         const queue = rawQueue
           ? (JSON.parse(rawQueue) as Array<
               | { type: 'toggle'; id: string; completed: boolean }
@@ -494,7 +512,7 @@ function AssignmentsPage() {
           completed: optimisticAssignment.completed,
         })
         window.localStorage.setItem(
-          'yaruki.assignments.queue',
+          queueKey(userId),
           JSON.stringify(queue)
         )
         setError('Updated offline. Changes will sync when you reconnect.')
@@ -531,9 +549,10 @@ function AssignmentsPage() {
 
       await deleteAssignment(assignment.id)
     } catch (err) {
-      if (!navigator.onLine) {
+      const userId = await getUserId()
+      if (!navigator.onLine && userId) {
         const rawQueue =
-          window.localStorage.getItem('yaruki.assignments.queue')
+          window.localStorage.getItem(queueKey(userId))
         const queue = rawQueue
           ? (JSON.parse(rawQueue) as Array<
               | { type: 'toggle'; id: string; completed: boolean }
@@ -542,7 +561,7 @@ function AssignmentsPage() {
           : []
         queue.push({ type: 'delete', id: assignment.id })
         window.localStorage.setItem(
-          'yaruki.assignments.queue',
+          queueKey(userId),
           JSON.stringify(queue)
         )
         setError('Deleted offline. Changes will sync when you reconnect.')
