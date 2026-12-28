@@ -66,22 +66,14 @@
 }
 
 .auth-brand::before {
-  content: "Y";
+  content: "";
 
   width: 34px;
   height: 34px;
 
-  display: grid;
-  place-items: center;
-
   border-radius: 10px;
 
-  background: var(--color-text);
-  color: #ffffff;
-
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0;
+  background: url("/favicon.svg") center / cover;
 }
 
 /* ---------------------------------------------------------
@@ -5686,4 +5678,20 @@
   color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* Privacy checkbox on the signup form */
+.auth-card .auth-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.auth-card .auth-consent input {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 3px 0 0;
 }

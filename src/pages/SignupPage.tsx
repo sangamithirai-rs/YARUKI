@@ -40,6 +40,7 @@ function SignupPage({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -61,6 +62,11 @@ function SignupPage({
       setError(
         `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
       )
+      return
+    }
+
+    if (!agreed) {
+      setError('Please read the privacy page and tick the box.')
       return
     }
 
@@ -163,6 +169,21 @@ function SignupPage({
                 `Use at least ${MIN_PASSWORD_LENGTH} characters.`}
             </small>
           </div>
+
+          <label className="auth-consent">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+            />
+            <span>
+              I have read the{' '}
+              <a href="/privacy.html" target="_blank" rel="noreferrer">
+                privacy page
+              </a>{' '}
+              and agree to my data being used as it describes.
+            </span>
+          </label>
 
           {error && (
             <div className="auth-error">
