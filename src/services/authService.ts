@@ -41,6 +41,17 @@ export async function signIn(
   return data
 }
 
+export async function deleteAccount() {
+  const { error } = await supabase.functions.invoke('delete-account')
+
+  if (error) {
+    throw new Error('Unable to delete your account. Please try again.')
+  }
+
+  // The account is gone, so only this browser's saved login needs removing.
+  await supabase.auth.signOut({ scope: 'local' })
+}
+
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
 

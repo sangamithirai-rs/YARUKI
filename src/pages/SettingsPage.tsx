@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import {
   changePassword,
+  deleteAccount,
   getCurrentUser,
   signOut,
   updateDisplayName,
@@ -80,6 +81,10 @@ export default function SettingsPage() {
   const [exportNotice, setExportNotice] = useState<Notice>(null)
 
   const [signingOut, setSigningOut] = useState(false)
+
+  const [deleteText, setDeleteText] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteNotice, setDeleteNotice] = useState<Notice>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -269,6 +274,23 @@ export default function SettingsPage() {
       })
     } finally {
       setExporting(false)
+    }
+  }
+
+  async function handleDeleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (deleteText !== 'DELETE') return
+
+    try {
+      setDeleting(true)
+      setDeleteNotice(null)
+      await deleteAccount()
+    } catch (err) {
+      setDeleteNotice({
+        kind: 'error',
+        text: getErrorMessage(err, 'Unable to delete your account.'),
+      })
+      setDeleting(false)
     }
   }
 
@@ -488,7 +510,10 @@ export default function SettingsPage() {
             <p>
               Download a copy of everything stored in your account: subjects,
               marks, exams, assignments, study sessions, plans and material
-              details. Uploaded files are not included.
+              details. Uploaded files are not included.{' '}
+              <a href="/privacy.html" target="_blank" rel="noreferrer">
+                Privacy page
+              </a>
             </p>
           </div>
         </div>
@@ -527,6 +552,44 @@ export default function SettingsPage() {
           >
             {signingOut ? 'Signing out…' : 'Sign out'}
           </button>
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-heading">
+          <div>
+            <h2>Delete account</h2>
+            <p>
+              Permanently removes your account, records and uploaded files. This
+              cannot be undone.
+            </p>
+          </div>
+        </div>
+
+        <div className="settings-card">
+          <form className="settings-form" onSubmit={handleDeleteAccount}>
+            <div className="form-field">
+              <label htmlFor="settings-delete">Type DELETE to confirm</label>
+              <input
+                id="settings-delete"
+                type="text"
+                autoComplete="off"
+                value={deleteText}
+                onChange={(event) => setDeleteText(event.target.value)}
+                disabled={deleting}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="secondary-button"
+              disabled={deleting || deleteText !== 'DELETE'}
+            >
+              {deleting ? 'Deleting…' : 'Delete my account'}
+            </button>
+          </form>
+
+          <NoticeLine notice={deleteNotice} />
         </div>
       </section>
       </div>
