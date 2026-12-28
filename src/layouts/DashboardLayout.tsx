@@ -189,7 +189,7 @@ function DashboardLayout({
           </button>
 
           <div className="mobile-brand">
-            <span className="brand-mark">Y</span>
+            <img className="brand-mark" src="/favicon.svg" alt="" />
             <span>YARUKI</span>
           </div>
         </div>

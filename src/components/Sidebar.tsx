@@ -33,7 +33,7 @@ function Sidebar({
       aria-label="Main navigation"
     >
       <div className="sidebar-brand">
-        <span className="brand-mark">Y</span>
+        <img className="brand-mark" src="/favicon.svg" alt="" />
         <span>YARUKI</span>
 
         <button
